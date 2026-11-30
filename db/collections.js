@@ -572,7 +572,7 @@ const VALIDATORS = {
         phone: { bsonType: 'string', pattern: '^\\+[1-9][0-9]{7,14}$' },
         token: { bsonType: 'string' },
         link: { bsonType: 'string' },
-        status: { enum: ['link_created', 'whatsapp_sent', 'link_opened'] },
+        status: { enum: ['link_created', 'whatsapp_sent', 'link_opened', 'register_clicked'] },
         consent: { bsonType: 'object' },
         whatsapp: { bsonType: 'object' },
         created_at: { bsonType: 'date' },

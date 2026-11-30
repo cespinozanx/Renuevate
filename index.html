@@ -47,7 +47,7 @@
 <!-- Fix 78: preload de la imagen del hero (LCP) -- es la imagen mas grande
      que se pinta primero en pantalla; sin este preload el navegador la
      descubre tarde (compite con fuentes/CSS) y retrasa el LCP. -->
-<link rel="preload" as="image" href="media/hero-cat-maquillaje-v1.webp" fetchpriority="high">
+<link rel="preload" as="image" href="media/hero-cat-maquillaje-v1.webp" imagesrcset="media/hero-cat-maquillaje-v1-sm.webp 460w, media/hero-cat-maquillaje-v1.webp 920w" imagesizes="(max-width:760px) 56vw, 36vw" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=Bodoni+Moda:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet">
@@ -1148,7 +1148,7 @@ footer{background:var(--grey); color:#e2e2e2; padding-top:40px;}
 .profile-modal p.pm-subtitle{color:var(--grey); font-size:13.5px; margin-bottom:20px; line-height:1.5;}
 .pm-field{margin-bottom:16px;}
 .pm-field label{display:block; font-size:12px; font-weight:700; letter-spacing:.4px; margin-bottom:6px; color:var(--ink);}
-.pm-field input[type="tel"], .pm-field input[type="date"], .pm-field input[type="text"]{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:2px; font-size:14.5px; font-family:inherit;}
+.pm-field input[type="tel"], .pm-field input[type="date"], .pm-field input[type="text"], .pm-field input[type="email"], .pm-field select{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:2px; font-size:14.5px; font-family:inherit;}
 .pm-hint{font-size:11px; color:var(--grey); margin-top:5px;}
 .pm-consent{display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:var(--ink); margin-bottom:10px; line-height:1.4;}
 .pm-consent input{margin-top:3px; flex-shrink:0;}
@@ -1371,6 +1371,14 @@ nav.main a.nav-omnilife:hover{color:#58318A; border-color:#6B3FA0;}
 .omni-actions .btn{text-align:center;}
 .omni-btn{background:#6B3FA0 !important; color:#fff !important;}
 .omni-note{font-size:12.5px; color:var(--grey); line-height:1.55; margin-top:12px;}
+/* Fix 245 */
+.omni-offer{display:inline-block; background:#F1EAFB; color:#5A2F8F; font-weight:800; font-size:12px; letter-spacing:.4px; border-radius:999px; padding:5px 12px; margin:2px 0 12px;}
+.omni-btn:disabled{opacity:.45; cursor:not-allowed;}
+.omni-field-msg{font-size:12px; color:#B3261E; margin-top:6px; min-height:0;}
+.omni-field-msg a{color:#6B3FA0; font-weight:700; text-decoration:underline; cursor:pointer;}
+.pm-field input.omni-invalid{border-color:#B3261E;}
+.omni-btn-outline{background:#fff !important; color:#6B3FA0 !important; border:1px solid #6B3FA0 !important;}
+@media(max-width:760px){ .omni-modal input, .omni-modal select{font-size:16px !important;} }
 </style>
 </head>
 <body>
@@ -1396,6 +1404,10 @@ var AZURA_CONFIG = {
   // patrocinador (lo da Omnilife). Mientras este vacio, "Continuar mi
   // registro" abre WhatsApp con el numero del negocio.
   OMNILIFE_JOIN_URL: "",
+  // Fix 245: codigo de distribuidor. El enlace amigable /unete/<codigo>
+  // redirige (vercel.json) a portal.omnilife.com/registro?distributor_code=<codigo>.
+  // Si cambia el codigo, actualizar aqui, en vercel.json y en OMNILIFE_DISTRIBUTOR_CODE (Vercel).
+  OMNILIFE_DISTRIBUTOR_CODE: "4868161BAA",
   OMNILIFE_ENDPOINT: "/api/complete-profile"
 };
 </script>
@@ -1574,19 +1586,19 @@ var AZURA_CONFIG = {
       </div>
     </div>
     <button type="button" class="hc-tile hc-piel" onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser')">
-      <img src="media/hero-cat-piel-v1.webp" alt="" width="680" height="615" fetchpriority="high">
+      <img src="media/hero-cat-piel-v1.webp" srcset="media/hero-cat-piel-v1-sm.webp 400w, media/hero-cat-piel-v1.webp 680w" sizes="(max-width:760px) 46vw, 27vw" alt="" width="680" height="615" decoding="async">
       <span class="hc-sr" data-i18n="heroCats.piel">Cuidado de la piel</span>
     </button>
     <button type="button" class="hc-tile hc-maq" onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment')">
-      <img src="media/hero-cat-maquillaje-v1.webp" alt="" width="920" height="1300" fetchpriority="high">
+      <img src="media/hero-cat-maquillaje-v1.webp" srcset="media/hero-cat-maquillaje-v1-sm.webp 460w, media/hero-cat-maquillaje-v1.webp 920w" sizes="(max-width:760px) 56vw, 36vw" alt="" width="920" height="1300" fetchpriority="high">
       <span class="hc-sr" data-i18n="heroCats.maquillaje">Maquillaje</span>
     </button>
     <button type="button" class="hc-tile hc-cap" onclick="goVertical('vigor')">
-      <img src="media/hero-cat-capilar-v1.webp" alt="" width="680" height="615" loading="lazy">
+      <img src="media/hero-cat-capilar-v1.webp" srcset="media/hero-cat-capilar-v1-sm.webp 400w, media/hero-cat-capilar-v1.webp 680w" sizes="(max-width:760px) 46vw, 27vw" alt="" width="680" height="615" decoding="async">
       <span class="hc-sr" data-i18n="heroCats.capilar">Capilar</span>
     </button>
     <button type="button" class="hc-tile hc-tsys" onclick="goVertical('nacar','time_specialist')">
-      <img src="media/hero-cat-tsystem-v1.webp" alt="" width="680" height="615" loading="lazy">
+      <img src="media/hero-cat-tsystem-v1.webp" srcset="media/hero-cat-tsystem-v1-sm.webp 400w, media/hero-cat-tsystem-v1.webp 680w" sizes="(max-width:760px) 46vw, 27vw" alt="" width="680" height="615" decoding="async">
       <span class="hc-sr" data-i18n="heroCats.tsystem">T System</span>
     </button>
   </div>
@@ -1897,6 +1909,7 @@ var AZURA_CONFIG = {
     <div id="omniStepForm">
       <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
       <h3 id="omniTitle" data-i18n="omni.title">Únete a la familia Omnilife</h3>
+      <span class="omni-offer" data-i18n="omni.offer">25% de descuento desde tu primer pedido</span>
       <p class="pm-subtitle" data-i18n="omni.subtitle">Déjanos tus datos y te damos tu enlace personal para continuar tu registro.</p>
       <form id="omniForm" onsubmit="submitOmnilifeForm(event)" novalidate>
         <div class="pm-field">
@@ -1905,7 +1918,8 @@ var AZURA_CONFIG = {
         </div>
         <div class="pm-field">
           <label for="omniEmail" data-i18n="omni.emailLabel">Correo electrónico</label>
-          <input type="email" id="omniEmail" autocomplete="email" maxlength="120" required>
+          <input type="email" id="omniEmail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" required onblur="omniCheckEmail(true)" oninput="omniClearFieldMsg('omniEmail')">
+          <div class="omni-field-msg" id="omniEmailMsg" aria-live="polite"></div>
         </div>
         <div class="pm-field">
           <label for="omniPhone" data-i18n="omni.phoneLabel">Celular (WhatsApp)</label>
@@ -1922,12 +1936,12 @@ var AZURA_CONFIG = {
               <option value="51" data-len="9">PE +51</option>
               <option value="34" data-len="9">ES +34</option>
             </select>
-            <input type="tel" id="omniPhone" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="998 123 4567" required>
+            <input type="tel" id="omniPhone" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="998 123 4567" required>
           </div>
         </div>
-        <label class="pm-consent omni-consent"><input type="checkbox" id="omniConsent" required> <span data-i18n-html="omni.consent">Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.</span></label>
+        <label class="pm-consent omni-consent"><input type="checkbox" id="omniConsent" required onchange="omniSyncSubmit()"> <span data-i18n-html="omni.consent">Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.</span></label>
         <div class="pm-actions">
-          <button type="submit" class="btn btn-dark omni-btn" id="omniSubmitBtn" style="flex:1;" data-i18n="omni.submit">Generar mi enlace</button>
+          <button type="submit" class="btn btn-dark omni-btn" id="omniSubmitBtn" style="flex:1;" data-i18n="omni.submit" disabled>Generar mi enlace</button>
         </div>
         <div class="pm-error" id="omniError" role="alert"></div>
       </form>
@@ -1941,7 +1955,8 @@ var AZURA_CONFIG = {
         <button type="button" id="omniCopyBtn" onclick="copyOmniLink()" data-i18n="omni.copy">Copiar</button>
       </div>
       <div class="omni-actions">
-        <a class="btn btn-dark omni-btn" id="omniPrimaryBtn" target="_blank" rel="noopener"></a>
+        <a class="btn btn-dark omni-btn" id="omniPrimaryBtn" target="_blank" rel="noopener" onclick="omniTrackClick()"></a>
+        <a class="btn omni-btn-outline" id="omniSecondaryBtn" target="_blank" rel="noopener" style="display:none;"></a>
       </div>
     </div>
     <div id="omniStepWelcome" style="display:none;">
@@ -2997,16 +3012,16 @@ var I18N = {
     "footer.hCompania":"Compañía", "footer.about":"Sobre Renuévate",
     "heroCats.title":"Cuida tu<br>belleza", "heroCats.cta":"Ir a productos", "heroCats.piel":"Cuidado de la piel", "heroCats.maquillaje":"Maquillaje", "heroCats.capilar":"Capilar", "heroCats.tsystem":"T System",
     "nav.omnilife":"¿Quieres ser parte de la familia Omnilife?",
-    "omni.eyebrow":"Familia Omnilife", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Déjanos tus datos y te damos tu enlace personal para continuar tu registro.",
+    "omni.eyebrow":"Familia Omnilife", "omni.offer":"25% de descuento desde tu primer pedido", "omni.didYouMean":"¿Quisiste decir {email}?", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Regístrate en minutos y compra tus productos favoritos con precio preferente. Te enviamos tu enlace de registro por WhatsApp.",
     "omni.nameLabel":"Nombre completo", "omni.emailLabel":"Correo electrónico", "omni.phoneLabel":"Celular (WhatsApp)",
     "omni.consent":'Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.',
     "omni.submit":"Generar mi enlace", "omni.sending":"Generando...", "omni.copy":"Copiar", "omni.copied":"Copiado",
-    "omni.errName":"Escribe tu nombre completo (nombre y apellido).", "omni.errEmail":"Revisa tu correo electrónico.", "omni.errPhone":"Revisa tu celular: escribe solo números, sin el código de país.", "omni.errConsent":"Para continuar acepta el Aviso de privacidad.", "omni.errServer":"No pudimos generar tu enlace en este momento. Intenta de nuevo en unos minutos.",
-    "omni.doneTitle":"¡Listo, {name}!", "omni.doneSent":"Te enviamos tu enlace personal por WhatsApp al celular terminado en {last4}. También lo tienes aquí:",
-    "omni.doneManual":"Este es tu enlace personal. Envíanoslo por WhatsApp y una asesora te acompaña en tu registro:",
-    "omni.btnSendWa":"Enviar por WhatsApp", "omni.btnContinue":"Continuar mi registro",
+    "omni.errName":"Escribe tu nombre completo (nombre y apellido).", "omni.errEmail":"Revisa tu correo: debe verse como nombre@dominio.com", "omni.errPhone":"Revisa tu celular: escribe solo números, sin el código de país.", "omni.errConsent":"Para continuar acepta el Aviso de privacidad.", "omni.errServer":"No pudimos generar tu enlace en este momento. Intenta de nuevo en unos minutos.",
+    "omni.doneTitle":"¡Listo, {name}!", "omni.doneSent":"Te enviamos tu enlace por WhatsApp al celular terminado en {last4}. También puedes registrarte ahora:",
+    "omni.doneManual":"Este es tu enlace de registro con 25% de descuento. Regístrate ahora o guárdalo en tu WhatsApp:",
+    "omni.btnSendWa":"Enviarme el enlace por WhatsApp", "omni.btnContinue":"Registrarme ahora",
     "omni.welcomeTitle":"Hola {name}, qué gusto verte", "omni.welcomeText":"Tu lugar en la familia Omnilife te espera. Da el siguiente paso para completar tu registro.", "omni.welcomeInvalid":"Este enlace no es válido o ya expiró. Puedes generar uno nuevo.", "omni.newLink":"Generar un enlace nuevo",
-    "omni.waMsg":"Hola, soy {name}. Quiero ser parte de la familia Omnilife. Mi enlace: {link}",
+    "omni.waMsg":"Mi enlace para unirme a la familia Omnilife con 25% de descuento: {link}",
     "about.eyebrow":"Sobre Renuévate", "about.heroTitle":"Belleza y bienestar, con criterio.",
     "footer.hLegal":"Legal", "footer.privacy":"Aviso de privacidad", "footer.terms":"Términos y condiciones", "footer.cookies":"Política de cookies",
     "footer.copyright":"&copy; 2026 Renuévate. Todos los derechos reservados.", "footer.prototypeNote":"Diseñado en México, para tu bienestar.",
@@ -3125,16 +3140,16 @@ var I18N = {
     "footer.hCompania":"Company", "footer.about":"About Renuévate",
     "heroCats.title":"Care for your<br>beauty", "heroCats.cta":"Shop products", "heroCats.piel":"Skin care", "heroCats.maquillaje":"Makeup", "heroCats.capilar":"Hair care", "heroCats.tsystem":"T System",
     "nav.omnilife":"Want to join the Omnilife family?",
-    "omni.eyebrow":"Omnilife family", "omni.title":"Join the Omnilife family", "omni.subtitle":"Leave us your details and we will give you your personal link to continue your sign-up.",
+    "omni.eyebrow":"Omnilife family", "omni.offer":"25% off from your first order", "omni.didYouMean":"Did you mean {email}?", "omni.title":"Join the Omnilife family", "omni.subtitle":"Sign up in minutes and buy your favorite products at a preferred price. We will send your sign-up link via WhatsApp.",
     "omni.nameLabel":"Full name", "omni.emailLabel":"Email", "omni.phoneLabel":"Mobile (WhatsApp)",
     "omni.consent":'I accept the <a onclick="openPrivacyModal()">Privacy notice</a> and to receive my link via WhatsApp.',
     "omni.submit":"Get my link", "omni.sending":"Generating...", "omni.copy":"Copy", "omni.copied":"Copied",
-    "omni.errName":"Enter your full name (first and last name).", "omni.errEmail":"Check your email address.", "omni.errPhone":"Check your mobile number: digits only, without the country code.", "omni.errConsent":"Please accept the Privacy notice to continue.", "omni.errServer":"We could not generate your link right now. Please try again in a few minutes.",
-    "omni.doneTitle":"All set, {name}!", "omni.doneSent":"We sent your personal link via WhatsApp to the number ending in {last4}. You also have it here:",
-    "omni.doneManual":"This is your personal link. Send it to us on WhatsApp and an advisor will guide your sign-up:",
-    "omni.btnSendWa":"Send via WhatsApp", "omni.btnContinue":"Continue my sign-up",
+    "omni.errName":"Enter your full name (first and last name).", "omni.errEmail":"Check your email: it should look like name@domain.com", "omni.errPhone":"Check your mobile number: digits only, without the country code.", "omni.errConsent":"Please accept the Privacy notice to continue.", "omni.errServer":"We could not generate your link right now. Please try again in a few minutes.",
+    "omni.doneTitle":"All set, {name}!", "omni.doneSent":"We sent your link via WhatsApp to the number ending in {last4}. You can also sign up right now:",
+    "omni.doneManual":"This is your sign-up link with 25% off. Sign up now or save it to your WhatsApp:",
+    "omni.btnSendWa":"Send the link to my WhatsApp", "omni.btnContinue":"Sign up now",
     "omni.welcomeTitle":"Hi {name}, great to see you", "omni.welcomeText":"Your place in the Omnilife family is waiting. Take the next step to complete your sign-up.", "omni.welcomeInvalid":"This link is not valid or has expired. You can generate a new one.", "omni.newLink":"Generate a new link",
-    "omni.waMsg":"Hi, I am {name}. I want to join the Omnilife family. My link: {link}",
+    "omni.waMsg":"My link to join the Omnilife family with 25% off: {link}",
     "about.eyebrow":"About Renuévate", "about.heroTitle":"Beauty and wellness, with judgment.",
     "footer.hLegal":"Legal", "footer.privacy":"Privacy notice", "footer.terms":"Terms & conditions", "footer.cookies":"Cookie policy",
     "footer.copyright":"&copy; 2026 Renuévate. All rights reserved.", "footer.prototypeNote":"Designed in Mexico, for your wellbeing.",
@@ -3253,16 +3268,16 @@ var I18N = {
     "footer.hCompania":"Entreprise", "footer.about":"A propos de Renuévate",
     "heroCats.title":"Prenez soin de<br>votre beauté", "heroCats.cta":"Voir les produits", "heroCats.piel":"Soins de la peau", "heroCats.maquillaje":"Maquillage", "heroCats.capilar":"Soins capillaires", "heroCats.tsystem":"T System",
     "nav.omnilife":"Envie de rejoindre la famille Omnilife ?",
-    "omni.eyebrow":"Famille Omnilife", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Laissez-nous vos coordonnées et nous vous donnons votre lien personnel pour poursuivre votre inscription.",
+    "omni.eyebrow":"Famille Omnilife", "omni.offer":"25 % de remise dès votre première commande", "omni.didYouMean":"Vouliez-vous dire {email} ?", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Inscrivez-vous en quelques minutes et achetez vos produits préférés à prix préférentiel. Nous vous envoyons votre lien d'inscription par WhatsApp.",
     "omni.nameLabel":"Nom complet", "omni.emailLabel":"E-mail", "omni.phoneLabel":"Mobile (WhatsApp)",
     "omni.consent":'J\'accepte l\'<a onclick="openPrivacyModal()">Avis de confidentialité</a> et de recevoir mon lien par WhatsApp.',
     "omni.submit":"Obtenir mon lien", "omni.sending":"Génération...", "omni.copy":"Copier", "omni.copied":"Copié",
-    "omni.errName":"Saisissez votre nom complet (prénom et nom).", "omni.errEmail":"Vérifiez votre e-mail.", "omni.errPhone":"Vérifiez votre mobile : chiffres uniquement, sans l\'indicatif du pays.", "omni.errConsent":"Veuillez accepter l\'Avis de confidentialité pour continuer.", "omni.errServer":"Impossible de générer votre lien pour le moment. Réessayez dans quelques minutes.",
-    "omni.doneTitle":"C\'est prêt, {name} !", "omni.doneSent":"Nous avons envoyé votre lien personnel par WhatsApp au numéro se terminant par {last4}. Le voici aussi :",
-    "omni.doneManual":"Voici votre lien personnel. Envoyez-le-nous sur WhatsApp et une conseillère vous accompagnera :",
-    "omni.btnSendWa":"Envoyer par WhatsApp", "omni.btnContinue":"Poursuivre mon inscription",
+    "omni.errName":"Saisissez votre nom complet (prénom et nom).", "omni.errEmail":"Vérifiez votre e-mail : il doit ressembler à nom@domaine.com", "omni.errPhone":"Vérifiez votre mobile : chiffres uniquement, sans l\'indicatif du pays.", "omni.errConsent":"Veuillez accepter l\'Avis de confidentialité pour continuer.", "omni.errServer":"Impossible de générer votre lien pour le moment. Réessayez dans quelques minutes.",
+    "omni.doneTitle":"C\'est prêt, {name} !", "omni.doneSent":"Nous avons envoyé votre lien par WhatsApp au numéro se terminant par {last4}. Vous pouvez aussi vous inscrire maintenant :",
+    "omni.doneManual":"Voici votre lien d'inscription avec 25 % de remise. Inscrivez-vous maintenant ou gardez-le dans votre WhatsApp :",
+    "omni.btnSendWa":"M'envoyer le lien sur WhatsApp", "omni.btnContinue":"M'inscrire maintenant",
     "omni.welcomeTitle":"Bonjour {name}, ravie de vous revoir", "omni.welcomeText":"Votre place dans la famille Omnilife vous attend. Passez à l\'étape suivante pour finaliser votre inscription.", "omni.welcomeInvalid":"Ce lien n\'est pas valide ou a expiré. Vous pouvez en générer un nouveau.", "omni.newLink":"Générer un nouveau lien",
-    "omni.waMsg":"Bonjour, je suis {name}. Je souhaite rejoindre la famille Omnilife. Mon lien : {link}",
+    "omni.waMsg":"Mon lien pour rejoindre la famille Omnilife avec 25 % de remise : {link}",
     "about.eyebrow":"A propos de Renuévate", "about.heroTitle":"Beauté et bien-etre, avec discernement.",
     "footer.hLegal":"Mentions legales", "footer.privacy":"Politique de confidentialité", "footer.terms":"Conditions générales", "footer.cookies":"Politique de cookies",
     "footer.copyright":"&copy; 2026 Renuévate. Tous droits reserves.", "footer.prototypeNote":"Conçu au Mexique, pour votre bien-etre.",
@@ -5143,64 +5158,133 @@ function omniShowStep(step){
 function openOmnilifeModal(){
   omniShowStep('form');
   document.getElementById('omniError').textContent = '';
+  omniSyncSubmit();
   document.getElementById('omnilifeModalOverlay').classList.add('is-open');
-  setTimeout(function(){ var n = document.getElementById('omniName'); if (n) n.focus(); }, 60);
+  setTimeout(function(){ var n = document.getElementById('omniName'); if (n && window.innerWidth > 760) n.focus(); }, 60);
 }
 function closeOmnilifeModal(){
   document.getElementById('omnilifeModalOverlay').classList.remove('is-open');
 }
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') { var o = document.getElementById('omnilifeModalOverlay'); if (o && o.classList.contains('is-open')) closeOmnilifeModal(); }
+});
+// Fix 245: "Generar mi enlace" solo se habilita con el Aviso de privacidad aceptado.
+function omniSyncSubmit(){
+  var c = document.getElementById('omniConsent'), b = document.getElementById('omniSubmitBtn');
+  if (c && b) b.disabled = !c.checked;
+}
 function omniBusinessWaUrl(text){
   return 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
 }
-function omniContinueUrl(name, link){
-  var u = AZURA_CONFIG.OMNILIFE_JOIN_URL;
-  if (u && /^https:\/\//.test(u)) return u;
-  return omniBusinessWaUrl(omniT('omni.waMsg', { name: name, link: link }));
+// Enlace amigable: /unete/<codigo> -> portal.omnilife.com/registro?distributor_code=<codigo> (vercel.json)
+function omniJoinLink(){
+  var code = AZURA_CONFIG.OMNILIFE_DISTRIBUTOR_CODE || '';
+  if (/^[A-Za-z0-9]{4,20}$/.test(code)) return window.location.origin + '/unete/' + code;
+  return AZURA_CONFIG.OMNILIFE_JOIN_URL || window.location.origin;
+}
+function omniContinueUrl(){ return omniJoinLink(); }
+// Fix 245: validacion de correo con sugerencia de dominio mal escrito.
+var OMNI_EMAIL_RE = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9_%+-])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
+var OMNI_DOMAIN_FIX = { 'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmail.com.mx':'gmail.com','hotmial.com':'hotmail.com','hotmal.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','homail.com':'hotmail.com','outlok.com':'outlook.com','outloo.com':'outlook.com','outlook.con':'outlook.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','yahoo.com.mx.mx':'yahoo.com.mx','icloud.con':'icloud.com','iclod.com':'icloud.com','live.con':'live.com' };
+function omniClearFieldMsg(id){
+  var i = document.getElementById(id); if (i) i.classList.remove('omni-invalid');
+  var m = document.getElementById(id + 'Msg'); if (m) m.innerHTML = '';
+}
+function omniCheckEmail(showMsg){
+  var input = document.getElementById('omniEmail'), msg = document.getElementById('omniEmailMsg');
+  var v = input.value.trim().toLowerCase().replace(/\s+/g, '');
+  input.value = v;
+  msg.innerHTML = '';
+  input.classList.remove('omni-invalid');
+  if (!v) return false;
+  var at = v.lastIndexOf('@'), dom = at > 0 ? v.slice(at + 1) : '';
+  if (OMNI_DOMAIN_FIX[dom]) {
+    var fixed = v.slice(0, at + 1) + OMNI_DOMAIN_FIX[dom];
+    if (showMsg) {
+      var a = document.createElement('a');
+      a.textContent = omniT('omni.didYouMean', { email: fixed });
+      a.onclick = function(){ input.value = fixed; msg.innerHTML = ''; input.classList.remove('omni-invalid'); };
+      msg.appendChild(a);
+    }
+    return true; // valido pero con sugerencia: no bloquea
+  }
+  var ok = OMNI_EMAIL_RE.test(v) && v.indexOf('..') === -1 && v.length <= 120;
+  if (!ok && showMsg) { msg.textContent = omniT('omni.errEmail'); input.classList.add('omni-invalid'); }
+  return ok;
+}
+// Normaliza el celular: quita espacios/guiones, el codigo de pais si lo
+// escribieron, y los prefijos viejos de MX (044/045 y el "1" despues del 52).
+function omniNormalizeDigits(cc, raw, expLen){
+  var d = String(raw || '').replace(/\D/g, '');
+  if (d.length === cc.length + expLen && d.indexOf(cc) === 0) d = d.slice(cc.length);
+  if (cc === '52') {
+    if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
+    if (d.length === 13 && (d.indexOf('044') === 0 || d.indexOf('045') === 0)) d = d.slice(3);
+    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
+  }
+  return d;
+}
+var omniLastToken = null;
+function omniTrackClick(){
+  if (!omniLastToken) return;
+  try {
+    var body = JSON.stringify({ source: 'omnilife_family', action: 'click', token: omniLastToken });
+    if (navigator.sendBeacon) navigator.sendBeacon(AZURA_CONFIG.OMNILIFE_ENDPOINT, new Blob([body], { type: 'application/json' }));
+    else fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
+  } catch (e) {}
 }
 function submitOmnilifeForm(e){
   e.preventDefault();
   var err = document.getElementById('omniError');
   err.textContent = '';
-  var name = document.getElementById('omniName').value.replace(/\s+/g, ' ').trim();
-  var email = document.getElementById('omniEmail').value.trim().toLowerCase();
+  var nameEl = document.getElementById('omniName'), phoneEl = document.getElementById('omniPhone');
+  var name = nameEl.value.replace(/\s+/g, ' ').trim();
+  nameEl.value = name;
   var sel = document.getElementById('omniCountry');
   var cc = sel.value;
   var expLen = parseInt(sel.options[sel.selectedIndex].getAttribute('data-len'), 10);
-  var digits = document.getElementById('omniPhone').value.replace(/\D/g, '');
-  if (cc === '52' && digits.length === 12 && digits.indexOf('52') === 0) digits = digits.slice(2);
+  var digits = omniNormalizeDigits(cc, phoneEl.value, expLen);
   var consent = document.getElementById('omniConsent').checked;
-  if (name.length < 5 || name.split(' ').length < 2 || !/^[A-Za-zÀ-ÿñÑ' .-]+$/.test(name)) { err.textContent = omniT('omni.errName'); return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = omniT('omni.errEmail'); return; }
-  if (digits.length !== expLen) { err.textContent = omniT('omni.errPhone'); return; }
+  if (name.length < 5 || name.split(' ').length < 2 || !/^[A-Za-zÀ-ÿñÑ' .-]+$/.test(name)) { err.textContent = omniT('omni.errName'); nameEl.focus(); return; }
+  if (!omniCheckEmail(true)) { err.textContent = omniT('omni.errEmail'); document.getElementById('omniEmail').focus(); return; }
+  if (digits.length !== expLen) { err.textContent = omniT('omni.errPhone'); phoneEl.focus(); return; }
   if (!consent) { err.textContent = omniT('omni.errConsent'); return; }
+  var email = document.getElementById('omniEmail').value;
   var phone = '+' + cc + digits;
   var btn = document.getElementById('omniSubmitBtn');
   btn.disabled = true; btn.textContent = omniT('omni.sending');
   fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
     body: JSON.stringify({ source: 'omnilife_family', full_name: name, email: email, phone: phone, consent: true, lang: currentLang })
-  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }, function(){ return { ok: false, status: r.status, j: null }; }); }, function(){ return { ok: false, status: 0, j: null }; })
     .then(function(res){
-      if (!res.ok || !res.j || !res.j.link) { err.textContent = (res.j && res.j.error) || omniT('omni.errServer'); return; }
-      var first = res.j.first_name || name.split(' ')[0];
-      var link = res.j.link;
+      // Si el backend no responde, igual le damos su enlace: el lead no se
+      // pierde para la persona (la venta ocurre en el portal de Omnilife).
+      var link = (res.j && res.j.link) || omniJoinLink();
+      if (!res.ok && res.status === 400 && res.j && res.j.error) { err.textContent = res.j.error; return; }
+      var first = (res.j && res.j.first_name) || name.split(' ')[0];
+      omniLastToken = (res.j && res.j.token) || null;
       document.getElementById('omniDoneTitle').textContent = omniT('omni.doneTitle', { name: first });
       document.getElementById('omniLinkInput').value = link;
-      var primary = document.getElementById('omniPrimaryBtn');
-      if (res.j.whatsapp_status === 'sent' || res.j.whatsapp_status === 'recently_sent') {
+      var primary = document.getElementById('omniPrimaryBtn'), secondary = document.getElementById('omniSecondaryBtn');
+      primary.textContent = omniT('omni.btnContinue');
+      primary.href = link;
+      var sent = res.j && (res.j.whatsapp_status === 'sent' || res.j.whatsapp_status === 'recently_sent');
+      if (sent) {
         document.getElementById('omniDoneMsg').textContent = omniT('omni.doneSent', { last4: digits.slice(-4) });
-        primary.textContent = omniT('omni.btnContinue');
-        primary.href = omniContinueUrl(first, link);
+        secondary.style.display = 'none';
       } else {
         document.getElementById('omniDoneMsg').textContent = omniT('omni.doneManual');
-        primary.textContent = omniT('omni.btnSendWa');
-        primary.href = omniBusinessWaUrl(omniT('omni.waMsg', { name: name, link: link }));
+        // wa.me a su propio numero abre "Mensaje para ti": se lo guarda en su WhatsApp.
+        secondary.textContent = omniT('omni.btnSendWa');
+        secondary.href = 'https://wa.me/' + cc + digits + '?text=' + encodeURIComponent(omniT('omni.waMsg', { link: link }));
+        secondary.style.display = '';
       }
       document.getElementById('omniCopyBtn').textContent = omniT('omni.copy');
       omniShowStep('done');
     })
     .catch(function(){ err.textContent = omniT('omni.errServer'); })
-    .then(function(){ btn.disabled = false; btn.textContent = omniT('omni.submit'); });
+    .then(function(){ btn.textContent = omniT('omni.submit'); omniSyncSubmit(); });
 }
 function copyOmniLink(){
   var input = document.getElementById('omniLinkInput');

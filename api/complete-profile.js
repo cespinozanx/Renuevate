@@ -294,11 +294,21 @@ async function handleNewsletterLead(req, res, body) {
 // ===================== Fix 243: Familia Omnilife =====================
 const OMNI_NAME_RE = /^[A-Za-zÀ-ÿñÑ' .-]{5,80}$/;
 const OMNI_TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const OMNI_CODE_RE = /^[A-Za-z0-9]{4,20}$/;
+// Fix 245: email mas estricto que EMAIL_RE (sin puntos dobles, TLD de 2+ letras).
+const OMNI_EMAIL_RE = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9_%+-])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const OMNI_RESEND_HOURS = 24; // no reenviar WhatsApp al mismo numero antes de 24 h (costo y acoso)
 
 function siteUrl() {
   const raw = (process.env.SITE_URL || 'https://renuevatehoy.vercel.app').trim().replace(/\/+$/, '');
   return /^https:\/\//.test(raw) ? raw : 'https://renuevatehoy.vercel.app';
+}
+
+// Fix 245: enlace amigable que se envia por WhatsApp. vercel.json redirige
+// /unete/<codigo> a https://portal.omnilife.com/registro?distributor_code=<codigo>.
+function omniJoinLink() {
+  const code = (process.env.OMNILIFE_DISTRIBUTOR_CODE || '4868161BAA').trim();
+  return `${siteUrl()}/unete/${OMNI_CODE_RE.test(code) ? code : '4868161BAA'}`;
 }
 
 function whatsappConfigured() {
@@ -348,6 +358,17 @@ async function handleOmnilifeFamily(req, res, body) {
     const db = await getDb();
     const leads = db.collection('omnilife_leads');
 
+    if (body.action === 'click') {
+      // Fix 245: medicion de conversion -- clic en "Registrarme ahora".
+      if (!(await checkRateLimit(req, res, db, { scope: 'omnilife-click', limit: 30, windowSec: 60 }))) return;
+      const token = typeof body.token === 'string' ? body.token : '';
+      if (!OMNI_TOKEN_RE.test(token)) { res.status(400).json({ error: 'Token invalido.' }); return; }
+      const now = new Date();
+      await leads.updateOne({ token }, { $set: { status: 'register_clicked', register_clicked_at: now, updated_at: now }, $inc: { register_clicks: 1 } });
+      res.status(204).end();
+      return;
+    }
+
     if (body.action === 'resolve') {
       if (!(await checkRateLimit(req, res, db, { scope: 'omnilife-resolve', limit: 30, windowSec: 60 }))) return;
       const token = typeof body.token === 'string' ? body.token : '';
@@ -371,7 +392,7 @@ async function handleOmnilifeFamily(req, res, body) {
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
 
     if (!OMNI_NAME_RE.test(fullName) || fullName.split(' ').length < 2) { res.status(400).json({ error: 'Escribe tu nombre completo (nombre y apellido).' }); return; }
-    if (!EMAIL_RE.test(email) || email.length > 120) { res.status(400).json({ error: 'Correo invalido.' }); return; }
+    if (!OMNI_EMAIL_RE.test(email) || email.includes('..') || email.length > 120) { res.status(400).json({ error: 'Correo invalido.' }); return; }
     if (!E164_RE.test(phone)) { res.status(400).json({ error: 'Celular invalido.' }); return; }
     if (body.consent !== true) { res.status(400).json({ error: 'Para continuar acepta el Aviso de privacidad.' }); return; }
 
@@ -381,7 +402,7 @@ async function handleOmnilifeFamily(req, res, body) {
     // Idempotente por celular: la misma persona conserva su enlace.
     const existing = await leads.findOne({ phone }, { projection: { token: 1, whatsapp: 1 } });
     const token = existing && existing.token ? existing.token : crypto.randomBytes(18).toString('base64url');
-    const link = `${siteUrl()}/?familia=${token}`;
+    const link = omniJoinLink();
 
     let whatsapp = { status: 'not_configured' };
     const lastSent = existing && existing.whatsapp && existing.whatsapp.sent_at ? new Date(existing.whatsapp.sent_at) : null;
@@ -412,7 +433,7 @@ async function handleOmnilifeFamily(req, res, body) {
       { upsert: true }
     );
 
-    res.status(201).json({ ok: true, link, first_name: firstName, whatsapp_status: whatsapp.status });
+    res.status(201).json({ ok: true, link, token, first_name: firstName, whatsapp_status: whatsapp.status });
   } catch (err) {
     console.error('complete-profile.js (omnilife_family) error:', err && err.message);
     res.status(500).json({ error: 'No pudimos generar tu enlace en este momento. Intenta de nuevo en unos minutos.' });

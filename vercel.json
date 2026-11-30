@@ -42,5 +42,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/unete/4868161BAA",
+      "destination": "https://portal.omnilife.com/registro?distributor_code=4868161BAA",
+      "permanent": false
+    },
+    {
+      "source": "/unete",
+      "destination": "https://portal.omnilife.com/registro?distributor_code=4868161BAA",
+      "permanent": false
+    }
   ]
 }
