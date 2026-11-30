@@ -1906,45 +1906,22 @@ var AZURA_CONFIG = {
 <div class="profile-modal-overlay" id="omnilifeModalOverlay" onclick="if(event.target===this)closeOmnilifeModal()">
   <div class="profile-modal omni-modal" role="dialog" aria-modal="true" aria-labelledby="omniTitle">
     <button class="privacy-modal-close" onclick="closeOmnilifeModal()" aria-label="Cerrar">&times;</button>
+    <!-- Fix 246 (Carlos: "ya no pidas nombre ni WhatsApp, simplemente genera
+         la URL y da la opcion de copiarla y dar clic para ir directamente"):
+         sin formulario ni datos personales -- solo el enlace de registro con
+         tu codigo de distribuidor, boton Copiar y boton directo al portal. -->
     <div id="omniStepForm">
       <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
       <h3 id="omniTitle" data-i18n="omni.title">Únete a la familia Omnilife</h3>
       <span class="omni-offer" data-i18n="omni.offer">25% de descuento desde tu primer pedido</span>
-      <p class="pm-subtitle" data-i18n="omni.subtitle">Déjanos tus datos y te damos tu enlace personal para continuar tu registro.</p>
-      <form id="omniForm" onsubmit="submitOmnilifeForm(event)" novalidate>
-        <div class="pm-field">
-          <label for="omniName" data-i18n="omni.nameLabel">Nombre completo</label>
-          <input type="text" id="omniName" autocomplete="name" maxlength="80" required>
-        </div>
-        <div class="pm-field">
-          <label for="omniEmail" data-i18n="omni.emailLabel">Correo electrónico</label>
-          <input type="email" id="omniEmail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" required onblur="omniCheckEmail(true)" oninput="omniClearFieldMsg('omniEmail')">
-          <div class="omni-field-msg" id="omniEmailMsg" aria-live="polite"></div>
-        </div>
-        <div class="pm-field">
-          <label for="omniPhone" data-i18n="omni.phoneLabel">Celular (WhatsApp)</label>
-          <div class="omni-phone">
-            <select id="omniCountry" aria-label="Código de país">
-              <option value="52" data-len="10" selected>MX +52</option>
-              <option value="1" data-len="10">US/CA +1</option>
-              <option value="502" data-len="8">GT +502</option>
-              <option value="503" data-len="8">SV +503</option>
-              <option value="504" data-len="8">HN +504</option>
-              <option value="506" data-len="8">CR +506</option>
-              <option value="507" data-len="8">PA +507</option>
-              <option value="57" data-len="10">CO +57</option>
-              <option value="51" data-len="9">PE +51</option>
-              <option value="34" data-len="9">ES +34</option>
-            </select>
-            <input type="tel" id="omniPhone" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="998 123 4567" required>
-          </div>
-        </div>
-        <label class="pm-consent omni-consent"><input type="checkbox" id="omniConsent" required onchange="omniSyncSubmit()"> <span data-i18n-html="omni.consent">Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.</span></label>
-        <div class="pm-actions">
-          <button type="submit" class="btn btn-dark omni-btn" id="omniSubmitBtn" style="flex:1;" data-i18n="omni.submit" disabled>Generar mi enlace</button>
-        </div>
-        <div class="pm-error" id="omniError" role="alert"></div>
-      </form>
+      <p class="pm-subtitle" data-i18n="omni.subtitleDirect">Regístrate en minutos con tu enlace y compra tus productos SEYTÚ con precio preferente.</p>
+      <div class="omni-link-box">
+        <input type="text" id="omniDirectLink" readonly aria-label="Enlace de registro" onclick="this.select()">
+        <button type="button" id="omniDirectCopyBtn" onclick="copyOmniDirectLink()" data-i18n="omni.copy">Copiar</button>
+      </div>
+      <div class="omni-actions">
+        <a class="btn btn-dark omni-btn" id="omniDirectBtn" target="_blank" rel="noopener" data-i18n="omni.btnContinue">Registrarme ahora</a>
+      </div>
     </div>
     <div id="omniStepDone" style="display:none;">
       <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
@@ -3012,7 +2989,7 @@ var I18N = {
     "footer.hCompania":"Compañía", "footer.about":"Sobre Renuévate",
     "heroCats.title":"Cuida tu<br>belleza", "heroCats.cta":"Ir a productos", "heroCats.piel":"Cuidado de la piel", "heroCats.maquillaje":"Maquillaje", "heroCats.capilar":"Capilar", "heroCats.tsystem":"T System",
     "nav.omnilife":"¿Quieres ser parte de la familia Omnilife?",
-    "omni.eyebrow":"Familia Omnilife", "omni.offer":"25% de descuento desde tu primer pedido", "omni.didYouMean":"¿Quisiste decir {email}?", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Regístrate en minutos y compra tus productos favoritos con precio preferente. Te enviamos tu enlace de registro por WhatsApp.",
+    "omni.eyebrow":"Familia Omnilife", "omni.subtitleDirect":"Regístrate en minutos con tu enlace y compra tus productos SEYTÚ con precio preferente.", "omni.offer":"25% de descuento desde tu primer pedido", "omni.didYouMean":"¿Quisiste decir {email}?", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Regístrate en minutos y compra tus productos favoritos con precio preferente. Te enviamos tu enlace de registro por WhatsApp.",
     "omni.nameLabel":"Nombre completo", "omni.emailLabel":"Correo electrónico", "omni.phoneLabel":"Celular (WhatsApp)",
     "omni.consent":'Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.',
     "omni.submit":"Generar mi enlace", "omni.sending":"Generando...", "omni.copy":"Copiar", "omni.copied":"Copiado",
@@ -3140,7 +3117,7 @@ var I18N = {
     "footer.hCompania":"Company", "footer.about":"About Renuévate",
     "heroCats.title":"Care for your<br>beauty", "heroCats.cta":"Shop products", "heroCats.piel":"Skin care", "heroCats.maquillaje":"Makeup", "heroCats.capilar":"Hair care", "heroCats.tsystem":"T System",
     "nav.omnilife":"Want to join the Omnilife family?",
-    "omni.eyebrow":"Omnilife family", "omni.offer":"25% off from your first order", "omni.didYouMean":"Did you mean {email}?", "omni.title":"Join the Omnilife family", "omni.subtitle":"Sign up in minutes and buy your favorite products at a preferred price. We will send your sign-up link via WhatsApp.",
+    "omni.eyebrow":"Omnilife family", "omni.subtitleDirect":"Sign up in minutes with your link and buy your SEYTÚ products at a preferred price.", "omni.offer":"25% off from your first order", "omni.didYouMean":"Did you mean {email}?", "omni.title":"Join the Omnilife family", "omni.subtitle":"Sign up in minutes and buy your favorite products at a preferred price. We will send your sign-up link via WhatsApp.",
     "omni.nameLabel":"Full name", "omni.emailLabel":"Email", "omni.phoneLabel":"Mobile (WhatsApp)",
     "omni.consent":'I accept the <a onclick="openPrivacyModal()">Privacy notice</a> and to receive my link via WhatsApp.',
     "omni.submit":"Get my link", "omni.sending":"Generating...", "omni.copy":"Copy", "omni.copied":"Copied",
@@ -3268,7 +3245,7 @@ var I18N = {
     "footer.hCompania":"Entreprise", "footer.about":"A propos de Renuévate",
     "heroCats.title":"Prenez soin de<br>votre beauté", "heroCats.cta":"Voir les produits", "heroCats.piel":"Soins de la peau", "heroCats.maquillaje":"Maquillage", "heroCats.capilar":"Soins capillaires", "heroCats.tsystem":"T System",
     "nav.omnilife":"Envie de rejoindre la famille Omnilife ?",
-    "omni.eyebrow":"Famille Omnilife", "omni.offer":"25 % de remise dès votre première commande", "omni.didYouMean":"Vouliez-vous dire {email} ?", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Inscrivez-vous en quelques minutes et achetez vos produits préférés à prix préférentiel. Nous vous envoyons votre lien d'inscription par WhatsApp.",
+    "omni.eyebrow":"Famille Omnilife", "omni.subtitleDirect":"Inscrivez-vous en quelques minutes avec votre lien et achetez vos produits SEYTÚ à prix préférentiel.", "omni.offer":"25 % de remise dès votre première commande", "omni.didYouMean":"Vouliez-vous dire {email} ?", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Inscrivez-vous en quelques minutes et achetez vos produits préférés à prix préférentiel. Nous vous envoyons votre lien d'inscription par WhatsApp.",
     "omni.nameLabel":"Nom complet", "omni.emailLabel":"E-mail", "omni.phoneLabel":"Mobile (WhatsApp)",
     "omni.consent":'J\'accepte l\'<a onclick="openPrivacyModal()">Avis de confidentialité</a> et de recevoir mon lien par WhatsApp.',
     "omni.submit":"Obtenir mon lien", "omni.sending":"Génération...", "omni.copy":"Copier", "omni.copied":"Copié",
@@ -5157,10 +5134,17 @@ function omniShowStep(step){
 }
 function openOmnilifeModal(){
   omniShowStep('form');
-  document.getElementById('omniError').textContent = '';
-  omniSyncSubmit();
+  var link = omniJoinLink();
+  document.getElementById('omniDirectLink').value = link;
+  document.getElementById('omniDirectBtn').href = link;
+  document.getElementById('omniDirectCopyBtn').textContent = omniT('omni.copy');
   document.getElementById('omnilifeModalOverlay').classList.add('is-open');
-  setTimeout(function(){ var n = document.getElementById('omniName'); if (n && window.innerWidth > 760) n.focus(); }, 60);
+}
+function copyOmniDirectLink(){
+  var input = document.getElementById('omniDirectLink'), btn = document.getElementById('omniDirectCopyBtn');
+  var done = function(){ btn.textContent = omniT('omni.copied'); };
+  var fallback = function(){ input.select(); try { document.execCommand('copy'); } catch (e) {} done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, fallback); else fallback();
 }
 function closeOmnilifeModal(){
   document.getElementById('omnilifeModalOverlay').classList.remove('is-open');
