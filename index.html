@@ -47,7 +47,7 @@
 <!-- Fix 78: preload de la imagen del hero (LCP) -- es la imagen mas grande
      que se pinta primero en pantalla; sin este preload el navegador la
      descubre tarde (compite con fuentes/CSS) y retrasa el LCP. -->
-<link rel="preload" as="image" href="media/hero-carousel-1-labial.webp" fetchpriority="high">
+<link rel="preload" as="image" href="media/hero-cat-maquillaje-v1.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Manrope:wght@400;500;600;700;800&family=Bodoni+Moda:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet">
@@ -1298,6 +1298,79 @@ footer{background:var(--grey); color:#e2e2e2; padding-top:40px;}
 /* Fix 121 (Carlos, 2026-09-10): se quito el splash de video de bienvenida
    (HTML/CSS/JS completos -- vivia aqui, en .splash-intro y sus hijos, mas
    initSplashIntro() en el <body>). Carlos pidio removerlo del todo. */
+
+/* Fix 243: cuadricula de categorias del hero (sustituye al carrusel de 3
+   fotos). Escritorio: 3 columnas en la proporcion del diseno de Carlos
+   (680/680/920 px sobre 2420): texto + Cuidado de la piel arriba, Capilar +
+   T System abajo, Maquillaje alto a la derecha ocupando las 2 filas.
+   Movil (<=760): texto arriba a lo ancho y 2 x 2 con tarjetas cuadradas. */
+.hero-cats{background:#EEEDF1; padding:34px 0 44px;}
+.hc-grid{display:grid; grid-template-columns:68fr 68fr 92fr; grid-template-areas:"intro piel maq" "cap tsys maq"; gap:22px;}
+.hc-intro{grid-area:intro; display:flex; align-items:center; padding-left:clamp(6px,2.4vw,34px);}
+.hc-intro-inner{border-left:4px solid #6B3FA0; padding:6px 0 6px clamp(14px,1.6vw,22px);}
+.hc-title{font-family:'Manrope',-apple-system,'Segoe UI',sans-serif; font-weight:400; font-size:clamp(34px,4.1vw,50px); line-height:1.1; letter-spacing:-.5px; color:#1E1E1E; margin:0 0 20px;}
+.hc-cta{display:inline-block; background:#6B3FA0; color:#fff; border-radius:999px; padding:11px 28px; font-size:clamp(15px,1.45vw,18px); font-weight:600; letter-spacing:.2px; cursor:pointer; transition:background .2s ease, transform .2s ease;}
+.hc-cta:hover{background:#58318A; color:#fff; transform:translateY(-1px);}
+.hc-tile{position:relative; display:block; width:100%; padding:0; border:0; margin:0; border-radius:18px; overflow:hidden; cursor:pointer; background:#E2E0E8; box-shadow:0 8px 22px rgba(40,24,70,.08); transition:transform .25s ease, box-shadow .25s ease; -webkit-tap-highlight-color:transparent;}
+.hc-tile img{display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s ease;}
+.hc-tile:hover{transform:translateY(-3px); box-shadow:0 16px 32px rgba(40,24,70,.16);}
+.hc-tile:hover img{transform:scale(1.025);}
+.hc-tile:focus-visible{outline:3px solid #6B3FA0; outline-offset:3px;}
+.hc-piel{grid-area:piel; aspect-ratio:680/615;}
+.hc-cap{grid-area:cap; aspect-ratio:680/615;}
+.hc-tsys{grid-area:tsys; aspect-ratio:680/615;}
+.hc-maq{grid-area:maq; min-height:0;}
+.hc-maq img{position:absolute; inset:0;}
+.hc-sr{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+@media(max-width:760px){
+  .hero-cats{padding:22px 0 30px;}
+  .hc-grid{grid-template-columns:1fr 1fr; grid-template-areas:"intro intro" "piel maq" "cap tsys"; gap:12px;}
+  .hc-intro{padding:4px 0 10px 2px;}
+  .hc-title{font-size:34px; margin-bottom:14px;}
+  .hc-tile{border-radius:14px;}
+  .hc-piel,.hc-cap,.hc-tsys,.hc-maq{aspect-ratio:1/1;}
+  /* recorte mas cerrado (ojos, labios, gloss y etiqueta) para que "Maquillaje" se lea igual que las otras */
+  .hc-maq img{width:121%; height:171%; left:-10.5%; top:auto; bottom:-13.2%; inset:auto auto -13.2% -10.5%; object-fit:fill;}
+}
+/* Fix 243: "Lo mejor para ti" -- en escritorio las 6 tarjetas reparten el
+   ancho del contenedor (antes 6 x 180 px + huecos > 1132 px y la ultima
+   quedaba cortada detras del scroll horizontal). Misma tarjeta, mismo 3:4.
+   En movil se conserva la franja deslizable. */
+@media(min-width:761px){
+  .home-carousel-track{overflow-x:visible; scroll-snap-type:none;}
+  .home-carousel-item{flex:1 1 0; width:auto; min-width:0;}
+}
+/* Fix 243: acceso "Familia Omnilife" en el menu principal -- discreto, en dos
+   lineas y sin mayusculas para no competir con las categorias. */
+nav.main a.nav-omnilife{text-transform:none; letter-spacing:.2px; font-weight:700; font-size:12.5px; line-height:1.25; color:#6B3FA0; max-width:178px; align-self:center; padding:4px 0;}
+nav.main a.nav-omnilife:hover{color:#58318A; border-color:#6B3FA0;}
+@media(max-width:760px){ nav.main a.nav-omnilife{max-width:none; font-size:14px;} }
+/* Fix 243: con "Cuidado de la piel" y el acceso Omnilife el menu crece; en
+   escritorio el logo ya no se encoge (antes se encimaba en ~1024 px) y el
+   espacio entre items se ajusta al ancho disponible. */
+@media(min-width:761px){
+  .logo-wrap{flex-shrink:0;}
+  nav.main{gap:clamp(16px,2.1vw,34px); align-items:center;}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .logo{font-size:25px;}
+  nav.main a{letter-spacing:.8px; font-size:11px;}
+  nav.main a.nav-omnilife{max-width:128px; font-size:11px;}
+}
+/* Fix 243: modal Familia Omnilife */
+.omni-modal{position:relative; max-width:440px;}
+.omni-modal .eyebrow-omni{display:block; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6B3FA0; font-weight:700; margin-bottom:6px;}
+.omni-phone{display:flex; gap:8px;}
+.omni-phone select{flex:0 0 112px;}
+.omni-phone input{flex:1; min-width:0;}
+.omni-consent a{color:#6B3FA0; text-decoration:underline; cursor:pointer;}
+.omni-link-box{display:flex; gap:8px; margin:16px 0 18px;}
+.omni-link-box input{flex:1; min-width:0; font-size:12.5px; padding:10px; border:1px solid var(--line); border-radius:4px; background:var(--cream);}
+.omni-link-box button{border:1px solid var(--line); background:#fff; border-radius:4px; padding:0 14px; font-weight:700; font-size:12px; cursor:pointer;}
+.omni-actions{display:flex; flex-direction:column; gap:10px;}
+.omni-actions .btn{text-align:center;}
+.omni-btn{background:#6B3FA0 !important; color:#fff !important;}
+.omni-note{font-size:12.5px; color:var(--grey); line-height:1.55; margin-top:12px;}
 </style>
 </head>
 <body>
@@ -1318,7 +1391,12 @@ var AZURA_CONFIG = {
   SOCIAL_INSTAGRAM_URL: "https://www.instagram.com/renuevate_adita",
   SOCIAL_TIKTOK_URL: "https://tiktok.com/@TU_USUARIO_AQUI",
   SOCIAL_FACEBOOK_URL: "https://www.facebook.com/share/1RigCHj4Ri",
-  GA4_MEASUREMENT_ID: "G-XXXXXXXXXX"
+  GA4_MEASUREMENT_ID: "G-XXXXXXXXXX",
+  // Fix 243: enlace oficial de inscripcion de Omnilife con tu codigo de
+  // patrocinador (lo da Omnilife). Mientras este vacio, "Continuar mi
+  // registro" abre WhatsApp con el numero del negocio.
+  OMNILIFE_JOIN_URL: "",
+  OMNILIFE_ENDPOINT: "/api/complete-profile"
 };
 </script>
 <div id="fb-root"></div>
@@ -1433,9 +1511,11 @@ var AZURA_CONFIG = {
           <a onclick="openFavoritesCategory(); closeNav();" data-i18n="nav.beauty.favorites">Favoritos de Renuévate</a>
         </div>
       </div>
-      <a onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser'); closeNav();" data-i18n="nav.beauty.cleanser">Skincare</a>
+      <a onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser'); closeNav();" data-i18n="nav.beauty.cleanser">Cuidado de la piel</a>
       <a onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment'); closeNav();" data-i18n="nav.beauty.treatment">Maquillaje</a>
-      <a onclick="goToFilosofia();" data-i18n="nav.filosofia">Nuestra filosofia</a>
+      <!-- Fix 243: "Nuestra filosofia" sale del header (solo vive en el footer,
+           Compania). En su lugar, acceso de captacion a la familia Omnilife. -->
+      <a class="nav-omnilife" onclick="openOmnilifeModal(); closeNav();" data-i18n="nav.omnilife">¿Quieres ser parte de la familia Omnilife?</a>
       <!-- Fix 69: buscador -- reemplaza al viejo icono de lupa del header
            (quitado en Fix 56). Ahora es un item de nav normal, a la derecha
            de "Nuestra filosofia", con el mismo texto del CTA del hero
@@ -1471,42 +1551,44 @@ var AZURA_CONFIG = {
      (el <img> y el <link rel=preload> siempre pidieron .webp) -- por eso el
      hero se veia roto/placeholder en slide 1 hasta este fix; se sustituye
      por el .webp real y se borra el .png suelto. -->
-<section class="hero home-only">
-  <div class="hero-media-frame" id="heroCarouselFrame">
-    <img class="hero-slide is-active" src="media/hero-carousel-1-labial.webp" alt="" loading="eager" fetchpriority="high">
-    <img class="hero-slide" src="media/hero-carousel-2-crema.webp" alt="" loading="lazy">
-    <img class="hero-slide" src="media/hero-carousel-3-flatlay.webp" alt="" loading="lazy">
-    <div class="hero-scrim"></div>
-    <!-- Fix 74: Carlos pidio que el carrusel "SI tenga un desplazador entre
-         imagenes" -- los puntos de abajo saltan a un slide especifico, pero
-         no dan la sensacion de flecha secuencial (anterior/siguiente) que
-         se espera de un carrusel. Se agregan flechas prev/next; reusan
-         heroGoToSlide (ya trae wraparound modulo) leyendo heroSlideIndex al
-         momento del clic, igual que los puntos. -->
-    <button type="button" class="hero-arrow hero-arrow-prev" onclick="heroGoToSlide(heroSlideIndex-1,true)" aria-label="Imagen anterior">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
-    <button type="button" class="hero-arrow hero-arrow-next" onclick="heroGoToSlide(heroSlideIndex+1,true)" aria-label="Imagen siguiente">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-    </button>
-    <div class="hero-slide-dots" id="heroSlideDots">
-      <button type="button" class="hero-slide-dot is-active" onclick="heroGoToSlide(0,true)" aria-label="Imagen 1"></button>
-      <button type="button" class="hero-slide-dot" onclick="heroGoToSlide(1,true)" aria-label="Imagen 2"></button>
-      <button type="button" class="hero-slide-dot" onclick="heroGoToSlide(2,true)" aria-label="Imagen 3"></button>
-    </div>
-  </div>
-  <div class="container hero-grid">
-    <div class="hero-content reveal-stagger">
-      <h1 data-i18n-html="hero.h1"><span class="accent">Transforma</span> tu vida, Renuévate</h1>
-      <p data-i18n-html="hero.p">Renuévate es una forma de <span class="accent">volver a ti</span>, a través del cuidado personal.</p>
-      <!-- Fix 132 (Carlos: "pon Ingredientes que buscan ser mas amigables
-           contigo y con el planeta, y abajo de esa leyenda los botones"). -->
-      <p class="hero-ingredients-note" data-i18n="hero.ingredientsNote">Ingredientes que buscan ser más amigables contigo y con el planeta.</p>
-      <div class="hero-cta hero-cta-sm">
-        <a class="btn btn-dark" onclick="openBeautyCatalog()" data-i18n="hero.cta1">Ver más</a>
-        <a class="btn btn-ghost" onclick="goToFilosofia()" data-i18n="hero.cta2">Nuestra filosofia</a>
+<!-- Fix 243 (Carlos, 2026-11-29: "sustituir el carrusel principal por una
+     cuadricula ... al click de cada cuadro se vaya a su seccion"): el carrusel
+     de 3 fotos del hero (y su texto + CTA de Nuestra filosofia) se sustituye
+     por la composicion de categorias que entrego Carlos (seytu_categorias_v3):
+     bloque de texto + 4 tarjetas clicables. Cada tarjeta reusa el mismo punto
+     de entrada que ya usa el menu, asi el destino siempre coincide:
+       Cuidado de la piel -> openBeautyCategory(NACAR-06..10)
+       Maquillaje         -> openBeautyCategory(NACAR-11..15)
+       Capilar            -> goVertical('vigor')  (System Hair Specialist)
+       T System           -> goVertical('nacar','time_specialist')
+     Las fotos ya traen el nombre de la categoria incrustado (diseno de Carlos);
+     el texto oculto .hc-sr da el nombre traducido a lectores de pantalla.
+     JS del carrusel viejo (initHeroCarousel) se queda: sale solo si no
+     encuentra #heroCarouselFrame. -->
+<section class="hero-cats home-only" id="heroCats">
+  <div class="container hc-grid">
+    <div class="hc-intro">
+      <div class="hc-intro-inner">
+        <h1 class="hc-title" data-i18n-html="heroCats.title">Cuida tu<br>belleza</h1>
+        <a class="hc-cta" onclick="openBeautyCatalog()" data-i18n="heroCats.cta">Ir a productos</a>
       </div>
     </div>
+    <button type="button" class="hc-tile hc-piel" onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser')">
+      <img src="media/hero-cat-piel-v1.webp" alt="" width="680" height="615" fetchpriority="high">
+      <span class="hc-sr" data-i18n="heroCats.piel">Cuidado de la piel</span>
+    </button>
+    <button type="button" class="hc-tile hc-maq" onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment')">
+      <img src="media/hero-cat-maquillaje-v1.webp" alt="" width="920" height="1300" fetchpriority="high">
+      <span class="hc-sr" data-i18n="heroCats.maquillaje">Maquillaje</span>
+    </button>
+    <button type="button" class="hc-tile hc-cap" onclick="goVertical('vigor')">
+      <img src="media/hero-cat-capilar-v1.webp" alt="" width="680" height="615" loading="lazy">
+      <span class="hc-sr" data-i18n="heroCats.capilar">Capilar</span>
+    </button>
+    <button type="button" class="hc-tile hc-tsys" onclick="goVertical('nacar','time_specialist')">
+      <img src="media/hero-cat-tsystem-v1.webp" alt="" width="680" height="615" loading="lazy">
+      <span class="hc-sr" data-i18n="heroCats.tsystem">T System</span>
+    </button>
   </div>
 </section>
 
@@ -1723,6 +1805,7 @@ var AZURA_CONFIG = {
     <div><h5 data-i18n="footer.hCompania">Compañía</h5>
       <a onclick="openAboutModal()" data-i18n="footer.about">Sobre Renuévate</a>
       <a href="/catalogo/">Catálogo completo</a>
+      <a onclick="goToFilosofia()" data-i18n="nav.filosofia">Nuestra filosofía</a>
     </div>
     <div><h5 data-i18n="footer.hLegal">Legal</h5>
       <a onclick="openPrivacyModal()" data-i18n="footer.privacy">Aviso de privacidad</a>
@@ -1801,6 +1884,73 @@ var AZURA_CONFIG = {
         <a onclick="setAuthTab('signup')">Crea tu cuenta</a>
       </p>
       <div class="auth-privacy-note" data-i18n-html="auth.privacyNote">Usamos tu correo de Google o Facebook solo para identificarte y guardar tus promociones. <b>Nunca vemos ni guardamos tu contraseña</b> — cumplimos ISO 27001 y minimizacion de datos personales. <a onclick="openPrivacyModal()" data-i18n="auth.privacyLink">Ver aviso de privacidad completo.</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- Fix 243: modal "Familia Omnilife" (captacion). 3 pasos en el mismo
+     overlay: formulario -> enlace generado -> bienvenida al abrir el enlace
+     (/?familia=TOKEN). Backend: api/complete-profile.js source:'omnilife_family'. -->
+<div class="profile-modal-overlay" id="omnilifeModalOverlay" onclick="if(event.target===this)closeOmnilifeModal()">
+  <div class="profile-modal omni-modal" role="dialog" aria-modal="true" aria-labelledby="omniTitle">
+    <button class="privacy-modal-close" onclick="closeOmnilifeModal()" aria-label="Cerrar">&times;</button>
+    <div id="omniStepForm">
+      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
+      <h3 id="omniTitle" data-i18n="omni.title">Únete a la familia Omnilife</h3>
+      <p class="pm-subtitle" data-i18n="omni.subtitle">Déjanos tus datos y te damos tu enlace personal para continuar tu registro.</p>
+      <form id="omniForm" onsubmit="submitOmnilifeForm(event)" novalidate>
+        <div class="pm-field">
+          <label for="omniName" data-i18n="omni.nameLabel">Nombre completo</label>
+          <input type="text" id="omniName" autocomplete="name" maxlength="80" required>
+        </div>
+        <div class="pm-field">
+          <label for="omniEmail" data-i18n="omni.emailLabel">Correo electrónico</label>
+          <input type="email" id="omniEmail" autocomplete="email" maxlength="120" required>
+        </div>
+        <div class="pm-field">
+          <label for="omniPhone" data-i18n="omni.phoneLabel">Celular (WhatsApp)</label>
+          <div class="omni-phone">
+            <select id="omniCountry" aria-label="Código de país">
+              <option value="52" data-len="10" selected>MX +52</option>
+              <option value="1" data-len="10">US/CA +1</option>
+              <option value="502" data-len="8">GT +502</option>
+              <option value="503" data-len="8">SV +503</option>
+              <option value="504" data-len="8">HN +504</option>
+              <option value="506" data-len="8">CR +506</option>
+              <option value="507" data-len="8">PA +507</option>
+              <option value="57" data-len="10">CO +57</option>
+              <option value="51" data-len="9">PE +51</option>
+              <option value="34" data-len="9">ES +34</option>
+            </select>
+            <input type="tel" id="omniPhone" inputmode="numeric" autocomplete="tel-national" maxlength="16" placeholder="998 123 4567" required>
+          </div>
+        </div>
+        <label class="pm-consent omni-consent"><input type="checkbox" id="omniConsent" required> <span data-i18n-html="omni.consent">Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.</span></label>
+        <div class="pm-actions">
+          <button type="submit" class="btn btn-dark omni-btn" id="omniSubmitBtn" style="flex:1;" data-i18n="omni.submit">Generar mi enlace</button>
+        </div>
+        <div class="pm-error" id="omniError" role="alert"></div>
+      </form>
+    </div>
+    <div id="omniStepDone" style="display:none;">
+      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
+      <h3 id="omniDoneTitle"></h3>
+      <p class="pm-subtitle" id="omniDoneMsg"></p>
+      <div class="omni-link-box">
+        <input type="text" id="omniLinkInput" readonly aria-label="Enlace">
+        <button type="button" id="omniCopyBtn" onclick="copyOmniLink()" data-i18n="omni.copy">Copiar</button>
+      </div>
+      <div class="omni-actions">
+        <a class="btn btn-dark omni-btn" id="omniPrimaryBtn" target="_blank" rel="noopener"></a>
+      </div>
+    </div>
+    <div id="omniStepWelcome" style="display:none;">
+      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
+      <h3 id="omniWelcomeTitle"></h3>
+      <p class="pm-subtitle" id="omniWelcomeMsg"></p>
+      <div class="omni-actions">
+        <a class="btn btn-dark omni-btn" id="omniWelcomeBtn" target="_blank" rel="noopener"></a>
+      </div>
     </div>
   </div>
 </div>
@@ -2817,8 +2967,8 @@ var I18N = {
     "promo.shipping":"Envío GRATIS en compras mínimas de $1,800 MXN", "promo.cta":"Comprar ahora",
     "claims.hypo":"Hipoalergénico", "claims.paraben":"Sin parabenos", "claims.alcohol":"Sin alcohol",
     "top.shipping":"Envío calculado en checkout . Entrega en 4 días hábiles", "top.location":"Cancun . Mexico", "top.tagline":"Bienestar real, para cada etapa de tu vida",
-    "nav.nacar":"Belleza", "nav.system.luminous":"System T-Specialist", "nav.system.health":"System Hair Specialist", "nav.system.spot":"System Spot Specialist", "nav.filosofia":"Nuestra filosofia", "nav.search":"Ver más",
-    "nav.beauty.cleanser":"Skincare", "nav.beauty.gel":"Gel antioxidante", "nav.beauty.cream":"Crema de día", "nav.beauty.treatment":"Maquillaje", "nav.beauty.sunscreen":"Descubre tu rutina", "nav.beauty.quiz":"Diagnostico personalizado", "nav.beauty.favorites":"Favoritos de Renuévate", "search.title":"Buscar",
+    "nav.nacar":"Belleza", "nav.system.luminous":"System T-Specialist", "nav.system.health":"System Hair Specialist", "nav.system.spot":"System Spot Specialist", "nav.filosofia":"Nuestra filosofía", "nav.search":"Ver más",
+    "nav.beauty.cleanser":"Cuidado de la piel", "nav.beauty.gel":"Gel antioxidante", "nav.beauty.cream":"Crema de día", "nav.beauty.treatment":"Maquillaje", "nav.beauty.sunscreen":"Descubre tu rutina", "nav.beauty.quiz":"Diagnostico personalizado", "nav.beauty.favorites":"Favoritos de Renuévate", "search.title":"Buscar",
     "hero.h1":'<span class="accent">Transforma</span> tu vida, Renuévate',
     "hero.p":'Renuévate es una forma de <span class="accent">volver a ti</span>, a través del cuidado personal.',
     "hero.cta1":"Ver más", "hero.cta2":"Nuestra filosofia", "hero.ingredientsNote":"Ingredientes que buscan ser más amigables contigo y con el planeta.",
@@ -2845,6 +2995,18 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Ayuda", "footer.diag":"Como elegir tu sistema", "footer.shipping":"Envíos y devoluciones", "footer.faq":"Preguntas frecuentes", "footer.chat":"Chatea con el asistente",
     "footer.hCompania":"Compañía", "footer.about":"Sobre Renuévate",
+    "heroCats.title":"Cuida tu<br>belleza", "heroCats.cta":"Ir a productos", "heroCats.piel":"Cuidado de la piel", "heroCats.maquillaje":"Maquillaje", "heroCats.capilar":"Capilar", "heroCats.tsystem":"T System",
+    "nav.omnilife":"¿Quieres ser parte de la familia Omnilife?",
+    "omni.eyebrow":"Familia Omnilife", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Déjanos tus datos y te damos tu enlace personal para continuar tu registro.",
+    "omni.nameLabel":"Nombre completo", "omni.emailLabel":"Correo electrónico", "omni.phoneLabel":"Celular (WhatsApp)",
+    "omni.consent":'Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y recibir mi enlace por WhatsApp.',
+    "omni.submit":"Generar mi enlace", "omni.sending":"Generando...", "omni.copy":"Copiar", "omni.copied":"Copiado",
+    "omni.errName":"Escribe tu nombre completo (nombre y apellido).", "omni.errEmail":"Revisa tu correo electrónico.", "omni.errPhone":"Revisa tu celular: escribe solo números, sin el código de país.", "omni.errConsent":"Para continuar acepta el Aviso de privacidad.", "omni.errServer":"No pudimos generar tu enlace en este momento. Intenta de nuevo en unos minutos.",
+    "omni.doneTitle":"¡Listo, {name}!", "omni.doneSent":"Te enviamos tu enlace personal por WhatsApp al celular terminado en {last4}. También lo tienes aquí:",
+    "omni.doneManual":"Este es tu enlace personal. Envíanoslo por WhatsApp y una asesora te acompaña en tu registro:",
+    "omni.btnSendWa":"Enviar por WhatsApp", "omni.btnContinue":"Continuar mi registro",
+    "omni.welcomeTitle":"Hola {name}, qué gusto verte", "omni.welcomeText":"Tu lugar en la familia Omnilife te espera. Da el siguiente paso para completar tu registro.", "omni.welcomeInvalid":"Este enlace no es válido o ya expiró. Puedes generar uno nuevo.", "omni.newLink":"Generar un enlace nuevo",
+    "omni.waMsg":"Hola, soy {name}. Quiero ser parte de la familia Omnilife. Mi enlace: {link}",
     "about.eyebrow":"Sobre Renuévate", "about.heroTitle":"Belleza y bienestar, con criterio.",
     "footer.hLegal":"Legal", "footer.privacy":"Aviso de privacidad", "footer.terms":"Términos y condiciones", "footer.cookies":"Política de cookies",
     "footer.copyright":"&copy; 2026 Renuévate. Todos los derechos reservados.", "footer.prototypeNote":"Diseñado en México, para tu bienestar.",
@@ -2961,6 +3123,18 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Help", "footer.diag":"How to choose your system", "footer.shipping":"Shipping & returns", "footer.faq":"FAQ", "footer.chat":"Chat with the assistant",
     "footer.hCompania":"Company", "footer.about":"About Renuévate",
+    "heroCats.title":"Care for your<br>beauty", "heroCats.cta":"Shop products", "heroCats.piel":"Skin care", "heroCats.maquillaje":"Makeup", "heroCats.capilar":"Hair care", "heroCats.tsystem":"T System",
+    "nav.omnilife":"Want to join the Omnilife family?",
+    "omni.eyebrow":"Omnilife family", "omni.title":"Join the Omnilife family", "omni.subtitle":"Leave us your details and we will give you your personal link to continue your sign-up.",
+    "omni.nameLabel":"Full name", "omni.emailLabel":"Email", "omni.phoneLabel":"Mobile (WhatsApp)",
+    "omni.consent":'I accept the <a onclick="openPrivacyModal()">Privacy notice</a> and to receive my link via WhatsApp.',
+    "omni.submit":"Get my link", "omni.sending":"Generating...", "omni.copy":"Copy", "omni.copied":"Copied",
+    "omni.errName":"Enter your full name (first and last name).", "omni.errEmail":"Check your email address.", "omni.errPhone":"Check your mobile number: digits only, without the country code.", "omni.errConsent":"Please accept the Privacy notice to continue.", "omni.errServer":"We could not generate your link right now. Please try again in a few minutes.",
+    "omni.doneTitle":"All set, {name}!", "omni.doneSent":"We sent your personal link via WhatsApp to the number ending in {last4}. You also have it here:",
+    "omni.doneManual":"This is your personal link. Send it to us on WhatsApp and an advisor will guide your sign-up:",
+    "omni.btnSendWa":"Send via WhatsApp", "omni.btnContinue":"Continue my sign-up",
+    "omni.welcomeTitle":"Hi {name}, great to see you", "omni.welcomeText":"Your place in the Omnilife family is waiting. Take the next step to complete your sign-up.", "omni.welcomeInvalid":"This link is not valid or has expired. You can generate a new one.", "omni.newLink":"Generate a new link",
+    "omni.waMsg":"Hi, I am {name}. I want to join the Omnilife family. My link: {link}",
     "about.eyebrow":"About Renuévate", "about.heroTitle":"Beauty and wellness, with judgment.",
     "footer.hLegal":"Legal", "footer.privacy":"Privacy notice", "footer.terms":"Terms & conditions", "footer.cookies":"Cookie policy",
     "footer.copyright":"&copy; 2026 Renuévate. All rights reserved.", "footer.prototypeNote":"Designed in Mexico, for your wellbeing.",
@@ -3077,6 +3251,18 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Aide", "footer.diag":"Comment choisir votre système", "footer.shipping":"Livraison et retours", "footer.faq":"Questions fréquentes", "footer.chat":"Discuter avec l'assistant",
     "footer.hCompania":"Entreprise", "footer.about":"A propos de Renuévate",
+    "heroCats.title":"Prenez soin de<br>votre beauté", "heroCats.cta":"Voir les produits", "heroCats.piel":"Soins de la peau", "heroCats.maquillaje":"Maquillage", "heroCats.capilar":"Soins capillaires", "heroCats.tsystem":"T System",
+    "nav.omnilife":"Envie de rejoindre la famille Omnilife ?",
+    "omni.eyebrow":"Famille Omnilife", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Laissez-nous vos coordonnées et nous vous donnons votre lien personnel pour poursuivre votre inscription.",
+    "omni.nameLabel":"Nom complet", "omni.emailLabel":"E-mail", "omni.phoneLabel":"Mobile (WhatsApp)",
+    "omni.consent":'J\'accepte l\'<a onclick="openPrivacyModal()">Avis de confidentialité</a> et de recevoir mon lien par WhatsApp.',
+    "omni.submit":"Obtenir mon lien", "omni.sending":"Génération...", "omni.copy":"Copier", "omni.copied":"Copié",
+    "omni.errName":"Saisissez votre nom complet (prénom et nom).", "omni.errEmail":"Vérifiez votre e-mail.", "omni.errPhone":"Vérifiez votre mobile : chiffres uniquement, sans l\'indicatif du pays.", "omni.errConsent":"Veuillez accepter l\'Avis de confidentialité pour continuer.", "omni.errServer":"Impossible de générer votre lien pour le moment. Réessayez dans quelques minutes.",
+    "omni.doneTitle":"C\'est prêt, {name} !", "omni.doneSent":"Nous avons envoyé votre lien personnel par WhatsApp au numéro se terminant par {last4}. Le voici aussi :",
+    "omni.doneManual":"Voici votre lien personnel. Envoyez-le-nous sur WhatsApp et une conseillère vous accompagnera :",
+    "omni.btnSendWa":"Envoyer par WhatsApp", "omni.btnContinue":"Poursuivre mon inscription",
+    "omni.welcomeTitle":"Bonjour {name}, ravie de vous revoir", "omni.welcomeText":"Votre place dans la famille Omnilife vous attend. Passez à l\'étape suivante pour finaliser votre inscription.", "omni.welcomeInvalid":"Ce lien n\'est pas valide ou a expiré. Vous pouvez en générer un nouveau.", "omni.newLink":"Générer un nouveau lien",
+    "omni.waMsg":"Bonjour, je suis {name}. Je souhaite rejoindre la famille Omnilife. Mon lien : {link}",
     "about.eyebrow":"A propos de Renuévate", "about.heroTitle":"Beauté et bien-etre, avec discernement.",
     "footer.hLegal":"Mentions legales", "footer.privacy":"Politique de confidentialité", "footer.terms":"Conditions générales", "footer.cookies":"Politique de cookies",
     "footer.copyright":"&copy; 2026 Renuévate. Tous droits reserves.", "footer.prototypeNote":"Conçu au Mexique, pour votre bien-etre.",
@@ -4906,9 +5092,9 @@ function closeTermsModal(){
 /* ===================== Sobre Renuévate (contenido real, ES/EN/FR) ===================== */
 var ABOUT_CONTENT = {
   es: { sections: [
-    { h:'Quiénes somos', p:'En Renuévate creemos que cuidar tu piel, tu salud y tu bienestar no debería ser complicado. Por eso creamos una tienda online especializada en productos de belleza, skincare, nutrición y cuidado personal, seleccionados por su calidad, respaldo y <span class="accent">beneficios reales</span>. No buscamos tener miles de productos en un catálogo interminable: preferimos ofrecer soluciones que aporten valor y ayuden a las personas a sentirse y verse mejor cada día.' },
+    { h:'Quiénes somos', p:'En Renuévate creemos que cuidar tu piel, tu salud y tu bienestar no debería ser complicado. Por eso creamos una tienda online especializada en productos de belleza, cuidado de la piel, nutrición y cuidado personal, seleccionados por su calidad, respaldo y <span class="accent">beneficios reales</span>. No buscamos tener miles de productos en un catálogo interminable: preferimos ofrecer soluciones que aporten valor y ayuden a las personas a sentirse y verse mejor cada día.' },
     { h:'Nuestra misión', p:'Ayudarte a encontrar los productos adecuados para tus objetivos de belleza y bienestar, sin confusión ni recomendaciones genéricas. Existen cientos de opciones para el cuidado facial, los suplementos nutricionales y el cuidado masculino; nuestro objetivo es simplificar esa decisión para que puedas elegir con confianza aquello que realmente necesitas.' },
-    { h:'Cómo seleccionamos nuestros productos', p:'Cada producto disponible en Renuévate forma parte de una solución específica: evaluamos sus ingredientes, beneficios, calidad y propósito antes de incorporarlo a nuestra tienda. Para facilitar tu experiencia, organizamos nuestras recomendaciones en tres líneas especializadas — <b>System T-Specialist</b>, enfocado en skincare, cuidado facial, hidratación, luminosidad y rejuvenecimiento de la piel; <b>System Hair Specialist</b>, diseñado para apoyar la nutrición, el bienestar integral, la energía y el rendimiento diario; y <b>System Spot Specialist</b>, desarrollado para cubrir las necesidades específicas del cuidado masculino — además de herramientas de diagnóstico y asesoría personalizada para ayudarte a identificar el sistema más adecuado según tus necesidades y estilo de vida.' },
+    { h:'Cómo seleccionamos nuestros productos', p:'Cada producto disponible en Renuévate forma parte de una solución específica: evaluamos sus ingredientes, beneficios, calidad y propósito antes de incorporarlo a nuestra tienda. Para facilitar tu experiencia, organizamos nuestras recomendaciones en tres líneas especializadas — <b>System T-Specialist</b>, enfocado en cuidado de la piel, cuidado facial, hidratación, luminosidad y rejuvenecimiento de la piel; <b>System Hair Specialist</b>, diseñado para apoyar la nutrición, el bienestar integral, la energía y el rendimiento diario; y <b>System Spot Specialist</b>, desarrollado para cubrir las necesidades específicas del cuidado masculino — además de herramientas de diagnóstico y asesoría personalizada para ayudarte a identificar el sistema más adecuado según tus necesidades y estilo de vida.' },
     { h:'Nuestro compromiso contigo', p:'Somos una tienda 100% en línea comprometida con la transparencia, la atención personalizada y la confianza de nuestros clientes. Trabajamos con precios claros, información detallada sobre ingredientes y beneficios, y acompañamiento humano cuando lo necesitas. En Renuévate no creemos en promesas milagrosas: creemos en productos de calidad, hábitos consistentes y <span class="accent">resultados que se sostienen en el tiempo</span>.' },
     { h:'Más que una tienda de belleza', p:'Renuévate nace con una visión simple: ayudarte a renovar tu bienestar, fortalecer tu confianza y construir una mejor versión de ti mismo a través del cuidado consciente de tu piel, tu salud y tu imagen personal. Porque cuando te cuidas por dentro y por fuera, los resultados se reflejan en cada aspecto de tu vida.' },
   ] },
@@ -4936,6 +5122,130 @@ function renderAboutModal(){
     return '<div class="priv-section"><h4>' + s.h + '</h4><p>' + s.p + '</p></div>';
   }).join('');
 }
+/* ===================== Fix 243: Familia Omnilife (captacion) =====================
+   Flujo: formulario (nombre, correo, celular + consentimiento) -> POST a
+   api/complete-profile.js {source:'omnilife_family'} -> el servidor guarda el
+   lead en `omnilife_leads`, genera un enlace personal (/?familia=TOKEN) y, SOLO
+   si la WhatsApp Cloud API esta configurada en Vercel, lo envia por WhatsApp.
+   Si no esta configurada, NO se finge el envio: se muestra el enlace y un boton
+   para mandarlo por WhatsApp (wa.me) al numero del negocio. */
+function omniT(key, vars){
+  var d = I18N[currentLang] || I18N.es;
+  var t = d[key] !== undefined ? d[key] : (I18N.es[key] || '');
+  if (vars) { for (var k in vars) { t = t.split('{' + k + '}').join(vars[k]); } }
+  return t;
+}
+function omniShowStep(step){
+  document.getElementById('omniStepForm').style.display = step === 'form' ? '' : 'none';
+  document.getElementById('omniStepDone').style.display = step === 'done' ? '' : 'none';
+  document.getElementById('omniStepWelcome').style.display = step === 'welcome' ? '' : 'none';
+}
+function openOmnilifeModal(){
+  omniShowStep('form');
+  document.getElementById('omniError').textContent = '';
+  document.getElementById('omnilifeModalOverlay').classList.add('is-open');
+  setTimeout(function(){ var n = document.getElementById('omniName'); if (n) n.focus(); }, 60);
+}
+function closeOmnilifeModal(){
+  document.getElementById('omnilifeModalOverlay').classList.remove('is-open');
+}
+function omniBusinessWaUrl(text){
+  return 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
+}
+function omniContinueUrl(name, link){
+  var u = AZURA_CONFIG.OMNILIFE_JOIN_URL;
+  if (u && /^https:\/\//.test(u)) return u;
+  return omniBusinessWaUrl(omniT('omni.waMsg', { name: name, link: link }));
+}
+function submitOmnilifeForm(e){
+  e.preventDefault();
+  var err = document.getElementById('omniError');
+  err.textContent = '';
+  var name = document.getElementById('omniName').value.replace(/\s+/g, ' ').trim();
+  var email = document.getElementById('omniEmail').value.trim().toLowerCase();
+  var sel = document.getElementById('omniCountry');
+  var cc = sel.value;
+  var expLen = parseInt(sel.options[sel.selectedIndex].getAttribute('data-len'), 10);
+  var digits = document.getElementById('omniPhone').value.replace(/\D/g, '');
+  if (cc === '52' && digits.length === 12 && digits.indexOf('52') === 0) digits = digits.slice(2);
+  var consent = document.getElementById('omniConsent').checked;
+  if (name.length < 5 || name.split(' ').length < 2 || !/^[A-Za-zÀ-ÿñÑ' .-]+$/.test(name)) { err.textContent = omniT('omni.errName'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = omniT('omni.errEmail'); return; }
+  if (digits.length !== expLen) { err.textContent = omniT('omni.errPhone'); return; }
+  if (!consent) { err.textContent = omniT('omni.errConsent'); return; }
+  var phone = '+' + cc + digits;
+  var btn = document.getElementById('omniSubmitBtn');
+  btn.disabled = true; btn.textContent = omniT('omni.sending');
+  fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+    body: JSON.stringify({ source: 'omnilife_family', full_name: name, email: email, phone: phone, consent: true, lang: currentLang })
+  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      if (!res.ok || !res.j || !res.j.link) { err.textContent = (res.j && res.j.error) || omniT('omni.errServer'); return; }
+      var first = res.j.first_name || name.split(' ')[0];
+      var link = res.j.link;
+      document.getElementById('omniDoneTitle').textContent = omniT('omni.doneTitle', { name: first });
+      document.getElementById('omniLinkInput').value = link;
+      var primary = document.getElementById('omniPrimaryBtn');
+      if (res.j.whatsapp_status === 'sent' || res.j.whatsapp_status === 'recently_sent') {
+        document.getElementById('omniDoneMsg').textContent = omniT('omni.doneSent', { last4: digits.slice(-4) });
+        primary.textContent = omniT('omni.btnContinue');
+        primary.href = omniContinueUrl(first, link);
+      } else {
+        document.getElementById('omniDoneMsg').textContent = omniT('omni.doneManual');
+        primary.textContent = omniT('omni.btnSendWa');
+        primary.href = omniBusinessWaUrl(omniT('omni.waMsg', { name: name, link: link }));
+      }
+      document.getElementById('omniCopyBtn').textContent = omniT('omni.copy');
+      omniShowStep('done');
+    })
+    .catch(function(){ err.textContent = omniT('omni.errServer'); })
+    .then(function(){ btn.disabled = false; btn.textContent = omniT('omni.submit'); });
+}
+function copyOmniLink(){
+  var input = document.getElementById('omniLinkInput');
+  var btn = document.getElementById('omniCopyBtn');
+  var done = function(){ btn.textContent = omniT('omni.copied'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(input.value).then(done, function(){ input.select(); document.execCommand('copy'); done(); }); }
+  else { input.select(); document.execCommand('copy'); done(); }
+}
+// Al abrir el enlace personal (/?familia=TOKEN): bienvenida con el primer
+// nombre y boton para continuar el registro. El token se valida en servidor.
+function handleOmnilifeLink(){
+  var token = null;
+  try { token = new URLSearchParams(window.location.search).get('familia'); } catch (e) { return; }
+  if (!token) return;
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) token = '';
+  var showInvalid = function(){
+    document.getElementById('omniWelcomeTitle').textContent = omniT('omni.title');
+    document.getElementById('omniWelcomeMsg').textContent = omniT('omni.welcomeInvalid');
+    var b = document.getElementById('omniWelcomeBtn');
+    b.textContent = omniT('omni.newLink'); b.removeAttribute('target'); b.href = 'javascript:void(0)';
+    b.onclick = function(){ openOmnilifeModal(); return false; };
+    omniShowStep('welcome');
+    document.getElementById('omnilifeModalOverlay').classList.add('is-open');
+  };
+  if (!token) { showInvalid(); return; }
+  fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+    body: JSON.stringify({ source: 'omnilife_family', action: 'resolve', token: token })
+  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
+    .then(function(res){
+      if (!res.ok || !res.j || !res.j.first_name) { showInvalid(); return; }
+      var first = res.j.first_name;
+      var link = window.location.origin + '/?familia=' + token;
+      document.getElementById('omniWelcomeTitle').textContent = omniT('omni.welcomeTitle', { name: first });
+      document.getElementById('omniWelcomeMsg').textContent = omniT('omni.welcomeText');
+      var b = document.getElementById('omniWelcomeBtn');
+      b.textContent = omniT('omni.btnContinue'); b.setAttribute('target', '_blank'); b.onclick = null;
+      b.href = omniContinueUrl(first, link);
+      omniShowStep('welcome');
+      document.getElementById('omnilifeModalOverlay').classList.add('is-open');
+    })
+    .catch(showInvalid);
+}
+document.addEventListener('DOMContentLoaded', handleOmnilifeLink);
+
 function openAboutModal(){
   renderAboutModal();
   document.getElementById('aboutModalOverlay').classList.add('is-open');

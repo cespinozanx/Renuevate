@@ -558,6 +558,29 @@ const VALIDATORS = {
     },
   },
 
+  // Fix 243: captacion "Familia Omnilife" (api/complete-profile.js ->
+  // handleOmnilifeFamily). Separada de `leads` a proposito: lleva token del
+  // enlace personal, estado del envio por WhatsApp y consentimiento.
+  omnilife_leads: {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: ['full_name', 'email', 'phone', 'token', 'consent', 'created_at', 'updated_at'],
+      properties: {
+        full_name: { bsonType: 'string' },
+        first_name: { bsonType: 'string' },
+        email: { bsonType: 'string' },
+        phone: { bsonType: 'string', pattern: '^\\+[1-9][0-9]{7,14}$' },
+        token: { bsonType: 'string' },
+        link: { bsonType: 'string' },
+        status: { enum: ['link_created', 'whatsapp_sent', 'link_opened'] },
+        consent: { bsonType: 'object' },
+        whatsapp: { bsonType: 'object' },
+        created_at: { bsonType: 'date' },
+        updated_at: { bsonType: 'date' },
+      },
+    },
+  },
+
   // Fix 109: contadores del rate limiter (ver lib/rateLimit.js) -- un
   // documento por (bucket, window_start), bucket = "<endpoint>:<metodo>:<ip>".
   // El indice TTL en expires_at hace que Mongo purgue solos los contadores
@@ -617,6 +640,10 @@ async function setupCollections(db) {
   await ensureIndex(db.collection('leads'), { email: 1 }, { sparse: true, name: 'idx_lead_email' });
   await ensureIndex(db.collection('leads'), { phone: 1 }, { sparse: true, name: 'idx_lead_phone' });
   await ensureIndex(db.collection('leads'), { lead_source: 1 }, { name: 'idx_lead_source' });
+  // Fix 243
+  await ensureIndex(db.collection('omnilife_leads'), { token: 1 }, { unique: true, name: 'uniq_omni_token' });
+  await ensureIndex(db.collection('omnilife_leads'), { phone: 1 }, { unique: true, name: 'uniq_omni_phone' });
+  await ensureIndex(db.collection('omnilife_leads'), { created_at: -1 }, { name: 'idx_omni_created' });
 
   await ensureIndex(db.collection('promotions'), { status: 1 }, { name: 'idx_status' });
   await ensureIndex(db.collection('promotions'), { type: 1 }, { name: 'idx_type' });

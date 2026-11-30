@@ -29,11 +29,28 @@
 // Fix 100: correo del formulario de boletin del home (index.html ->
 // subscribeForm()). Antes este formulario solo mostraba el modal de "gracias"
 // sin guardar el correo en ningun lado -- se detecto en auditoria y se cerro.
+//
+// POST /api/complete-profile { source:'omnilife_family', full_name, email, phone, consent:true }
+// Fix 243: captacion "¿Quieres ser parte de la familia Omnilife?" (menu
+// principal). Guarda en la coleccion propia `omnilife_leads` (sin validador
+// obligatorio previo: funciona aunque no se haya corrido db/collections.js),
+// genera un enlace personal /?familia=TOKEN y, SOLO si la WhatsApp Cloud API
+// de Meta esta configurada en Vercel, lo envia por WhatsApp con una plantilla
+// aprobada. Sin esa configuracion regresa whatsapp_status:'not_configured' y el
+// frontend muestra el enlace + boton wa.me (nunca se simula un envio).
+//   Variables (Vercel, Production, marcar Sensitive el token):
+//     WHATSAPP_CLOUD_TOKEN       token permanente de un System User de Meta
+//     WHATSAPP_PHONE_NUMBER_ID   id del numero en WhatsApp Manager
+//     WHATSAPP_TEMPLATE_NAME     plantilla aprobada con 2 variables: {{1}} nombre, {{2}} enlace
+//     WHATSAPP_TEMPLATE_LANG     opcional, default es_MX
+// POST /api/complete-profile { source:'omnilife_family', action:'resolve', token }
+// Valida el token al abrir el enlace y regresa solo el primer nombre.
 
 const { MongoClient, ObjectId } = require('mongodb');
 const { applyCors } = require('../lib/cors');
 const { getSessionCustomerId } = require('../lib/session');
 const { checkRateLimit } = require('../lib/rateLimit');
+const crypto = require('crypto');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB_RAW = process.env.MONGODB_DB || 'azura';
@@ -84,6 +101,7 @@ module.exports = async (req, res) => {
   // un customerId valido de un customer ya existente).
   if (body.source === 'beauty_quiz') { return handleBeautyQuizLead(req, res, body); }
   if (body.source === 'newsletter') { return handleNewsletterLead(req, res, body); }
+  if (body.source === 'omnilife_family') { return handleOmnilifeFamily(req, res, body); }
 
   try {
     const db = await getDb();
@@ -270,5 +288,133 @@ async function handleNewsletterLead(req, res, body) {
   } catch (err) {
     console.error('complete-profile.js (newsletter lead) error:', err);
     res.status(500).json({ error: 'No pudimos guardar tu correo en este momento. Intenta de nuevo en unos minutos.' });
+  }
+}
+
+// ===================== Fix 243: Familia Omnilife =====================
+const OMNI_NAME_RE = /^[A-Za-zÀ-ÿñÑ' .-]{5,80}$/;
+const OMNI_TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
+const OMNI_RESEND_HOURS = 24; // no reenviar WhatsApp al mismo numero antes de 24 h (costo y acoso)
+
+function siteUrl() {
+  const raw = (process.env.SITE_URL || 'https://renuevatehoy.vercel.app').trim().replace(/\/+$/, '');
+  return /^https:\/\//.test(raw) ? raw : 'https://renuevatehoy.vercel.app';
+}
+
+function whatsappConfigured() {
+  return Boolean(process.env.WHATSAPP_CLOUD_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID && process.env.WHATSAPP_TEMPLATE_NAME);
+}
+
+// Envio real por WhatsApp Cloud API (Meta). Mensaje iniciado por el negocio =>
+// solo con plantilla aprobada. Nunca se registran token, telefono ni payload.
+async function sendWhatsappTemplate(phoneE164, firstName, link) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const url = `https://graph.facebook.com/v20.0/${encodeURIComponent(process.env.WHATSAPP_PHONE_NUMBER_ID)}/messages`;
+    const r = await fetch(url, {
+      method: 'POST',
+      redirect: 'error',
+      signal: controller.signal,
+      headers: { Authorization: `Bearer ${process.env.WHATSAPP_CLOUD_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: phoneE164.replace(/^\+/, ''),
+        type: 'template',
+        template: {
+          name: process.env.WHATSAPP_TEMPLATE_NAME,
+          language: { code: process.env.WHATSAPP_TEMPLATE_LANG || 'es_MX' },
+          components: [{ type: 'body', parameters: [{ type: 'text', text: firstName }, { type: 'text', text: link }] }],
+        },
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j && Array.isArray(j.messages) && j.messages[0] && j.messages[0].id) {
+      return { ok: true, message_id: String(j.messages[0].id) };
+    }
+    const code = j && j.error ? String(j.error.code || r.status) : String(r.status);
+    console.error('omnilife whatsapp send failed, code:', code);
+    return { ok: false, error_code: code };
+  } catch (err) {
+    console.error('omnilife whatsapp send error:', err && err.name);
+    return { ok: false, error_code: err && err.name === 'AbortError' ? 'timeout' : 'network' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function handleOmnilifeFamily(req, res, body) {
+  try {
+    const db = await getDb();
+    const leads = db.collection('omnilife_leads');
+
+    if (body.action === 'resolve') {
+      if (!(await checkRateLimit(req, res, db, { scope: 'omnilife-resolve', limit: 30, windowSec: 60 }))) return;
+      const token = typeof body.token === 'string' ? body.token : '';
+      if (!OMNI_TOKEN_RE.test(token)) { res.status(400).json({ error: 'Enlace invalido.' }); return; }
+      const now = new Date();
+      const r = await leads.findOneAndUpdate(
+        { token },
+        { $set: { status: 'link_opened', last_opened_at: now, updated_at: now }, $inc: { opened_count: 1 } },
+        { returnDocument: 'after', includeResultMetadata: true, projection: { first_name: 1 } }
+      );
+      if (!r.value) { res.status(404).json({ error: 'Enlace no encontrado.' }); return; }
+      res.status(200).json({ ok: true, first_name: r.value.first_name });
+      return;
+    }
+
+    // Alta: limite estricto por IP (cada alta puede disparar un WhatsApp con costo).
+    if (!(await checkRateLimit(req, res, db, { scope: 'omnilife-lead', limit: 5, windowSec: 600 }))) return;
+
+    const fullName = typeof body.full_name === 'string' ? body.full_name.replace(/\s+/g, ' ').trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+
+    if (!OMNI_NAME_RE.test(fullName) || fullName.split(' ').length < 2) { res.status(400).json({ error: 'Escribe tu nombre completo (nombre y apellido).' }); return; }
+    if (!EMAIL_RE.test(email) || email.length > 120) { res.status(400).json({ error: 'Correo invalido.' }); return; }
+    if (!E164_RE.test(phone)) { res.status(400).json({ error: 'Celular invalido.' }); return; }
+    if (body.consent !== true) { res.status(400).json({ error: 'Para continuar acepta el Aviso de privacidad.' }); return; }
+
+    const firstName = fullName.split(' ')[0].slice(0, 40);
+    const now = new Date();
+
+    // Idempotente por celular: la misma persona conserva su enlace.
+    const existing = await leads.findOne({ phone }, { projection: { token: 1, whatsapp: 1 } });
+    const token = existing && existing.token ? existing.token : crypto.randomBytes(18).toString('base64url');
+    const link = `${siteUrl()}/?familia=${token}`;
+
+    let whatsapp = { status: 'not_configured' };
+    const lastSent = existing && existing.whatsapp && existing.whatsapp.sent_at ? new Date(existing.whatsapp.sent_at) : null;
+    if (lastSent && (now - lastSent) < OMNI_RESEND_HOURS * 3600 * 1000) {
+      whatsapp = { status: 'recently_sent', sent_at: lastSent, message_id: existing.whatsapp.message_id || null };
+    } else if (whatsappConfigured()) {
+      const sent = await sendWhatsappTemplate(phone, firstName, link);
+      whatsapp = sent.ok ? { status: 'sent', sent_at: now, message_id: sent.message_id } : { status: 'failed', error_code: sent.error_code, failed_at: now };
+    }
+
+    await leads.updateOne(
+      { phone },
+      {
+        $set: {
+          full_name: fullName,
+          first_name: firstName,
+          email,
+          phone,
+          lang: ['es', 'en', 'fr'].includes(body.lang) ? body.lang : 'es',
+          consent: { privacy: true, whatsapp: true, at: now, version: 'v1' },
+          link,
+          status: whatsapp.status === 'sent' || whatsapp.status === 'recently_sent' ? 'whatsapp_sent' : 'link_created',
+          whatsapp,
+          updated_at: now,
+        },
+        $setOnInsert: { token, created_at: now, opened_count: 0 },
+      },
+      { upsert: true }
+    );
+
+    res.status(201).json({ ok: true, link, first_name: firstName, whatsapp_status: whatsapp.status });
+  } catch (err) {
+    console.error('complete-profile.js (omnilife_family) error:', err && err.message);
+    res.status(500).json({ error: 'No pudimos generar tu enlace en este momento. Intenta de nuevo en unos minutos.' });
   }
 }
