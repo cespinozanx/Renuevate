@@ -1399,16 +1399,7 @@ var AZURA_CONFIG = {
   SOCIAL_INSTAGRAM_URL: "https://www.instagram.com/renuevate_adita",
   SOCIAL_TIKTOK_URL: "https://tiktok.com/@TU_USUARIO_AQUI",
   SOCIAL_FACEBOOK_URL: "https://www.facebook.com/share/1RigCHj4Ri",
-  GA4_MEASUREMENT_ID: "G-XXXXXXXXXX",
-  // Fix 243: enlace oficial de inscripcion de Omnilife con tu codigo de
-  // patrocinador (lo da Omnilife). Mientras este vacio, "Continuar mi
-  // registro" abre WhatsApp con el numero del negocio.
-  OMNILIFE_JOIN_URL: "",
-  // Fix 245: codigo de distribuidor. El enlace amigable /unete/<codigo>
-  // redirige (vercel.json) a portal.omnilife.com/registro?distributor_code=<codigo>.
-  // Si cambia el codigo, actualizar aqui, en vercel.json y en OMNILIFE_DISTRIBUTOR_CODE (Vercel).
-  OMNILIFE_DISTRIBUTOR_CODE: "4868161BAA",
-  OMNILIFE_ENDPOINT: "/api/complete-profile"
+  GA4_MEASUREMENT_ID: "G-XXXXXXXXXX"
 };
 </script>
 <div id="fb-root"></div>
@@ -1525,9 +1516,7 @@ var AZURA_CONFIG = {
       </div>
       <a onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser'); closeNav();" data-i18n="nav.beauty.cleanser">Cuidado de la piel</a>
       <a onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment'); closeNav();" data-i18n="nav.beauty.treatment">Maquillaje</a>
-      <!-- Fix 243: "Nuestra filosofia" sale del header (solo vive en el footer,
-           Compania). En su lugar, acceso de captacion a la familia Omnilife. -->
-      <a class="nav-omnilife" onclick="openOmnilifeModal(); closeNav();" data-i18n="nav.omnilife">¿Quieres ser parte de la familia Omnilife?</a>
+      <!-- Fix 250: se quita el acceso "Familia Omnilife" (Carlos: no mandar clientes a Omnilife). -->
       <!-- Fix 69: buscador -- reemplaza al viejo icono de lupa del header
            (quitado en Fix 56). Ahora es un item de nav normal, a la derecha
            de "Nuestra filosofia", con el mismo texto del CTA del hero
@@ -1896,53 +1885,6 @@ var AZURA_CONFIG = {
         <a onclick="setAuthTab('signup')">Crea tu cuenta</a>
       </p>
       <div class="auth-privacy-note" data-i18n-html="auth.privacyNote">Usamos tu correo de Google o Facebook solo para identificarte y guardar tus promociones. <b>Nunca vemos ni guardamos tu contraseña</b> — cumplimos ISO 27001 y minimizacion de datos personales. <a onclick="openPrivacyModal()" data-i18n="auth.privacyLink">Ver aviso de privacidad completo.</a></div>
-    </div>
-  </div>
-</div>
-
-<!-- Fix 243: modal "Familia Omnilife" (captacion). 3 pasos en el mismo
-     overlay: formulario -> enlace generado -> bienvenida al abrir el enlace
-     (/?familia=TOKEN). Backend: api/complete-profile.js source:'omnilife_family'. -->
-<div class="profile-modal-overlay" id="omnilifeModalOverlay" onclick="if(event.target===this)closeOmnilifeModal()">
-  <div class="profile-modal omni-modal" role="dialog" aria-modal="true" aria-labelledby="omniTitle">
-    <button class="privacy-modal-close" onclick="closeOmnilifeModal()" aria-label="Cerrar">&times;</button>
-    <!-- Fix 246 (Carlos: "ya no pidas nombre ni WhatsApp, simplemente genera
-         la URL y da la opcion de copiarla y dar clic para ir directamente"):
-         sin formulario ni datos personales -- solo el enlace de registro con
-         tu codigo de distribuidor, boton Copiar y boton directo al portal. -->
-    <div id="omniStepForm">
-      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
-      <h3 id="omniTitle" data-i18n="omni.title">Únete a la familia Omnilife</h3>
-      <span class="omni-offer" data-i18n="omni.offer">25% de descuento desde tu primer pedido</span>
-      <p class="pm-subtitle" data-i18n="omni.subtitleDirect">Regístrate en minutos con tu enlace y compra tus productos SEYTÚ con precio preferente.</p>
-      <div class="omni-link-box">
-        <input type="text" id="omniDirectLink" readonly aria-label="Enlace de registro" onclick="this.select()">
-        <button type="button" id="omniDirectCopyBtn" onclick="copyOmniDirectLink()" data-i18n="omni.copy">Copiar</button>
-      </div>
-      <div class="omni-actions">
-        <a class="btn btn-dark omni-btn" id="omniDirectBtn" target="_blank" rel="noopener" data-i18n="omni.btnContinue">Registrarme ahora</a>
-      </div>
-    </div>
-    <div id="omniStepDone" style="display:none;">
-      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
-      <h3 id="omniDoneTitle"></h3>
-      <p class="pm-subtitle" id="omniDoneMsg"></p>
-      <div class="omni-link-box">
-        <input type="text" id="omniLinkInput" readonly aria-label="Enlace">
-        <button type="button" id="omniCopyBtn" onclick="copyOmniLink()" data-i18n="omni.copy">Copiar</button>
-      </div>
-      <div class="omni-actions">
-        <a class="btn btn-dark omni-btn" id="omniPrimaryBtn" target="_blank" rel="noopener" onclick="omniTrackClick()"></a>
-        <a class="btn omni-btn-outline" id="omniSecondaryBtn" target="_blank" rel="noopener" style="display:none;"></a>
-      </div>
-    </div>
-    <div id="omniStepWelcome" style="display:none;">
-      <span class="eyebrow-omni" data-i18n="omni.eyebrow">Familia Omnilife</span>
-      <h3 id="omniWelcomeTitle"></h3>
-      <p class="pm-subtitle" id="omniWelcomeMsg"></p>
-      <div class="omni-actions">
-        <a class="btn btn-dark omni-btn" id="omniWelcomeBtn" target="_blank" rel="noopener"></a>
-      </div>
     </div>
   </div>
 </div>
@@ -5114,206 +5056,6 @@ function renderAboutModal(){
     return '<div class="priv-section"><h4>' + s.h + '</h4><p>' + s.p + '</p></div>';
   }).join('');
 }
-/* ===================== Fix 243: Familia Omnilife (captacion) =====================
-   Flujo: formulario (nombre, correo, celular + consentimiento) -> POST a
-   api/complete-profile.js {source:'omnilife_family'} -> el servidor guarda el
-   lead en `omnilife_leads`, genera un enlace personal (/?familia=TOKEN) y, SOLO
-   si la WhatsApp Cloud API esta configurada en Vercel, lo envia por WhatsApp.
-   Si no esta configurada, NO se finge el envio: se muestra el enlace y un boton
-   para mandarlo por WhatsApp (wa.me) al numero del negocio. */
-function omniT(key, vars){
-  var d = I18N[currentLang] || I18N.es;
-  var t = d[key] !== undefined ? d[key] : (I18N.es[key] || '');
-  if (vars) { for (var k in vars) { t = t.split('{' + k + '}').join(vars[k]); } }
-  return t;
-}
-function omniShowStep(step){
-  document.getElementById('omniStepForm').style.display = step === 'form' ? '' : 'none';
-  document.getElementById('omniStepDone').style.display = step === 'done' ? '' : 'none';
-  document.getElementById('omniStepWelcome').style.display = step === 'welcome' ? '' : 'none';
-}
-function openOmnilifeModal(){
-  omniShowStep('form');
-  var link = omniJoinLink();
-  document.getElementById('omniDirectLink').value = link;
-  document.getElementById('omniDirectBtn').href = link;
-  document.getElementById('omniDirectCopyBtn').textContent = omniT('omni.copy');
-  document.getElementById('omnilifeModalOverlay').classList.add('is-open');
-}
-function copyOmniDirectLink(){
-  var input = document.getElementById('omniDirectLink'), btn = document.getElementById('omniDirectCopyBtn');
-  var done = function(){ btn.textContent = omniT('omni.copied'); };
-  var fallback = function(){ input.select(); try { document.execCommand('copy'); } catch (e) {} done(); };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, fallback); else fallback();
-}
-function closeOmnilifeModal(){
-  document.getElementById('omnilifeModalOverlay').classList.remove('is-open');
-}
-document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape') { var o = document.getElementById('omnilifeModalOverlay'); if (o && o.classList.contains('is-open')) closeOmnilifeModal(); }
-});
-// Fix 245: "Generar mi enlace" solo se habilita con el Aviso de privacidad aceptado.
-function omniSyncSubmit(){
-  var c = document.getElementById('omniConsent'), b = document.getElementById('omniSubmitBtn');
-  if (c && b) b.disabled = !c.checked;
-}
-function omniBusinessWaUrl(text){
-  return 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(text);
-}
-// Enlace amigable: /unete/<codigo> -> portal.omnilife.com/registro?distributor_code=<codigo> (vercel.json)
-function omniJoinLink(){
-  var code = AZURA_CONFIG.OMNILIFE_DISTRIBUTOR_CODE || '';
-  if (/^[A-Za-z0-9]{4,20}$/.test(code)) return window.location.origin + '/unete/' + code;
-  return AZURA_CONFIG.OMNILIFE_JOIN_URL || window.location.origin;
-}
-function omniContinueUrl(){ return omniJoinLink(); }
-// Fix 245: validacion de correo con sugerencia de dominio mal escrito.
-var OMNI_EMAIL_RE = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9_%+-])?@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
-var OMNI_DOMAIN_FIX = { 'gmial.com':'gmail.com','gmai.com':'gmail.com','gmal.com':'gmail.com','gamil.com':'gmail.com','gmail.co':'gmail.com','gmail.con':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmail.com.mx':'gmail.com','hotmial.com':'hotmail.com','hotmal.com':'hotmail.com','hotmai.com':'hotmail.com','hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','homail.com':'hotmail.com','outlok.com':'outlook.com','outloo.com':'outlook.com','outlook.con':'outlook.com','yahoo.con':'yahoo.com','yaho.com':'yahoo.com','yahoo.com.mx.mx':'yahoo.com.mx','icloud.con':'icloud.com','iclod.com':'icloud.com','live.con':'live.com' };
-function omniClearFieldMsg(id){
-  var i = document.getElementById(id); if (i) i.classList.remove('omni-invalid');
-  var m = document.getElementById(id + 'Msg'); if (m) m.innerHTML = '';
-}
-function omniCheckEmail(showMsg){
-  var input = document.getElementById('omniEmail'), msg = document.getElementById('omniEmailMsg');
-  var v = input.value.trim().toLowerCase().replace(/\s+/g, '');
-  input.value = v;
-  msg.innerHTML = '';
-  input.classList.remove('omni-invalid');
-  if (!v) return false;
-  var at = v.lastIndexOf('@'), dom = at > 0 ? v.slice(at + 1) : '';
-  if (OMNI_DOMAIN_FIX[dom]) {
-    var fixed = v.slice(0, at + 1) + OMNI_DOMAIN_FIX[dom];
-    if (showMsg) {
-      var a = document.createElement('a');
-      a.textContent = omniT('omni.didYouMean', { email: fixed });
-      a.onclick = function(){ input.value = fixed; msg.innerHTML = ''; input.classList.remove('omni-invalid'); };
-      msg.appendChild(a);
-    }
-    return true; // valido pero con sugerencia: no bloquea
-  }
-  var ok = OMNI_EMAIL_RE.test(v) && v.indexOf('..') === -1 && v.length <= 120;
-  if (!ok && showMsg) { msg.textContent = omniT('omni.errEmail'); input.classList.add('omni-invalid'); }
-  return ok;
-}
-// Normaliza el celular: quita espacios/guiones, el codigo de pais si lo
-// escribieron, y los prefijos viejos de MX (044/045 y el "1" despues del 52).
-function omniNormalizeDigits(cc, raw, expLen){
-  var d = String(raw || '').replace(/\D/g, '');
-  if (d.length === cc.length + expLen && d.indexOf(cc) === 0) d = d.slice(cc.length);
-  if (cc === '52') {
-    if (d.length === 13 && d.indexOf('521') === 0) d = d.slice(3);
-    if (d.length === 13 && (d.indexOf('044') === 0 || d.indexOf('045') === 0)) d = d.slice(3);
-    if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1);
-  }
-  return d;
-}
-var omniLastToken = null;
-function omniTrackClick(){
-  if (!omniLastToken) return;
-  try {
-    var body = JSON.stringify({ source: 'omnilife_family', action: 'click', token: omniLastToken });
-    if (navigator.sendBeacon) navigator.sendBeacon(AZURA_CONFIG.OMNILIFE_ENDPOINT, new Blob([body], { type: 'application/json' }));
-    else fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
-  } catch (e) {}
-}
-function submitOmnilifeForm(e){
-  e.preventDefault();
-  var err = document.getElementById('omniError');
-  err.textContent = '';
-  var nameEl = document.getElementById('omniName'), phoneEl = document.getElementById('omniPhone');
-  var name = nameEl.value.replace(/\s+/g, ' ').trim();
-  nameEl.value = name;
-  var sel = document.getElementById('omniCountry');
-  var cc = sel.value;
-  var expLen = parseInt(sel.options[sel.selectedIndex].getAttribute('data-len'), 10);
-  var digits = omniNormalizeDigits(cc, phoneEl.value, expLen);
-  var consent = document.getElementById('omniConsent').checked;
-  if (name.length < 5 || name.split(' ').length < 2 || !/^[A-Za-zÀ-ÿñÑ' .-]+$/.test(name)) { err.textContent = omniT('omni.errName'); nameEl.focus(); return; }
-  if (!omniCheckEmail(true)) { err.textContent = omniT('omni.errEmail'); document.getElementById('omniEmail').focus(); return; }
-  if (digits.length !== expLen) { err.textContent = omniT('omni.errPhone'); phoneEl.focus(); return; }
-  if (!consent) { err.textContent = omniT('omni.errConsent'); return; }
-  var email = document.getElementById('omniEmail').value;
-  var phone = '+' + cc + digits;
-  var btn = document.getElementById('omniSubmitBtn');
-  btn.disabled = true; btn.textContent = omniT('omni.sending');
-  fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-    body: JSON.stringify({ source: 'omnilife_family', full_name: name, email: email, phone: phone, consent: true, lang: currentLang })
-  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }, function(){ return { ok: false, status: r.status, j: null }; }); }, function(){ return { ok: false, status: 0, j: null }; })
-    .then(function(res){
-      // Si el backend no responde, igual le damos su enlace: el lead no se
-      // pierde para la persona (la venta ocurre en el portal de Omnilife).
-      var link = (res.j && res.j.link) || omniJoinLink();
-      if (!res.ok && res.status === 400 && res.j && res.j.error) { err.textContent = res.j.error; return; }
-      var first = (res.j && res.j.first_name) || name.split(' ')[0];
-      omniLastToken = (res.j && res.j.token) || null;
-      document.getElementById('omniDoneTitle').textContent = omniT('omni.doneTitle', { name: first });
-      document.getElementById('omniLinkInput').value = link;
-      var primary = document.getElementById('omniPrimaryBtn'), secondary = document.getElementById('omniSecondaryBtn');
-      primary.textContent = omniT('omni.btnContinue');
-      primary.href = link;
-      var sent = res.j && (res.j.whatsapp_status === 'sent' || res.j.whatsapp_status === 'recently_sent');
-      if (sent) {
-        document.getElementById('omniDoneMsg').textContent = omniT('omni.doneSent', { last4: digits.slice(-4) });
-        secondary.style.display = 'none';
-      } else {
-        document.getElementById('omniDoneMsg').textContent = omniT('omni.doneManual');
-        // wa.me a su propio numero abre "Mensaje para ti": se lo guarda en su WhatsApp.
-        secondary.textContent = omniT('omni.btnSendWa');
-        secondary.href = 'https://wa.me/' + cc + digits + '?text=' + encodeURIComponent(omniT('omni.waMsg', { link: link }));
-        secondary.style.display = '';
-      }
-      document.getElementById('omniCopyBtn').textContent = omniT('omni.copy');
-      omniShowStep('done');
-    })
-    .catch(function(){ err.textContent = omniT('omni.errServer'); })
-    .then(function(){ btn.textContent = omniT('omni.submit'); omniSyncSubmit(); });
-}
-function copyOmniLink(){
-  var input = document.getElementById('omniLinkInput');
-  var btn = document.getElementById('omniCopyBtn');
-  var done = function(){ btn.textContent = omniT('omni.copied'); };
-  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(input.value).then(done, function(){ input.select(); document.execCommand('copy'); done(); }); }
-  else { input.select(); document.execCommand('copy'); done(); }
-}
-// Al abrir el enlace personal (/?familia=TOKEN): bienvenida con el primer
-// nombre y boton para continuar el registro. El token se valida en servidor.
-function handleOmnilifeLink(){
-  var token = null;
-  try { token = new URLSearchParams(window.location.search).get('familia'); } catch (e) { return; }
-  if (!token) return;
-  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) token = '';
-  var showInvalid = function(){
-    document.getElementById('omniWelcomeTitle').textContent = omniT('omni.title');
-    document.getElementById('omniWelcomeMsg').textContent = omniT('omni.welcomeInvalid');
-    var b = document.getElementById('omniWelcomeBtn');
-    b.textContent = omniT('omni.newLink'); b.removeAttribute('target'); b.href = 'javascript:void(0)';
-    b.onclick = function(){ openOmnilifeModal(); return false; };
-    omniShowStep('welcome');
-    document.getElementById('omnilifeModalOverlay').classList.add('is-open');
-  };
-  if (!token) { showInvalid(); return; }
-  fetch(AZURA_CONFIG.OMNILIFE_ENDPOINT, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
-    body: JSON.stringify({ source: 'omnilife_family', action: 'resolve', token: token })
-  }).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, j: j }; }); })
-    .then(function(res){
-      if (!res.ok || !res.j || !res.j.first_name) { showInvalid(); return; }
-      var first = res.j.first_name;
-      var link = window.location.origin + '/?familia=' + token;
-      document.getElementById('omniWelcomeTitle').textContent = omniT('omni.welcomeTitle', { name: first });
-      document.getElementById('omniWelcomeMsg').textContent = omniT('omni.welcomeText');
-      var b = document.getElementById('omniWelcomeBtn');
-      b.textContent = omniT('omni.btnContinue'); b.setAttribute('target', '_blank'); b.onclick = null;
-      b.href = omniContinueUrl(first, link);
-      omniShowStep('welcome');
-      document.getElementById('omnilifeModalOverlay').classList.add('is-open');
-    })
-    .catch(showInvalid);
-}
-document.addEventListener('DOMContentLoaded', handleOmnilifeLink);
-
 function openAboutModal(){
   renderAboutModal();
   document.getElementById('aboutModalOverlay').classList.add('is-open');
