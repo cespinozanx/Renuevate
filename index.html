@@ -692,6 +692,15 @@ body.viewing-product-page .home-only{display:none;}
 /* ===================== Carrito, cuenta/pagos y resenas reales (conectado a BD) ===================== */
 .account-icon-btn, .cart-icon-btn{position:relative; background:none; border:none; cursor:pointer; color:var(--ink); padding:4px; display:flex; align-items:center;}
 .account-icon-btn svg, .cart-icon-btn svg{width:21px; height:21px;}
+/* Fix 261: boton de cuenta legible (antes solo un icono gris) */
+.account-icon-btn{gap:8px; padding:5px 14px 5px 5px; border:1.5px solid #6B3FA0; border-radius:999px; color:#6B3FA0; background:#fff; transition:background .2s ease, color .2s ease;}
+.account-icon-btn:hover{background:#F4EEFB;}
+.account-icon-btn .acct-avatar{width:28px; height:28px; border-radius:50%; background:#6B3FA0; color:#fff; display:inline-flex; align-items:center; justify-content:center; font:700 13px 'Manrope',sans-serif; flex:none;}
+.account-icon-btn .acct-avatar svg{width:16px; height:16px;}
+.account-icon-btn .acct-txt{font:700 12.5px 'Manrope',sans-serif; white-space:nowrap; letter-spacing:.2px;}
+.account-icon-btn.is-logged{background:#F4EEFB; border-color:#E2D6F2; color:#3D2A57;}
+@media(min-width:761px) and (max-width:1100px){ .account-icon-btn .acct-txt{display:none;} .account-icon-btn{padding:4px; border-width:0; background:none;} }
+@media(max-width:760px){ .account-icon-btn .acct-txt{display:none;} .account-icon-btn{padding:0; border:0; background:none; margin-left:8px;} .account-icon-btn .acct-avatar{width:30px; height:30px;} .header-icons{gap:14px;} }
 .cart-badge{position:absolute; top:-4px; right:-6px; background:var(--gold); color:#fff; font-size:10px; font-weight:700; min-width:16px; height:16px; border-radius:8px; display:flex; align-items:center; justify-content:center; padding:0 3px;}
 
 .add-to-cart-btn{width:100%; margin-top:10px; background:var(--navy); color:#fff; border:none; border-radius:2px; padding:9px 10px; font-size:11px; letter-spacing:1px; text-transform:uppercase; font-weight:700; cursor:pointer;}
@@ -1598,7 +1607,8 @@ var AZURA_CONFIG = {
     <div class="header-icons">
       <span class="account-name" id="accountNameLabel" style="display:none;"></span>
       <button class="account-icon-btn" id="accountIconBtn" onclick="onAccountIconClick()" aria-label="Mi cuenta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        <span class="acct-avatar" id="accountAvatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>
+        <span class="acct-txt" id="accountBtnText">Iniciar sesión</span>
       </button>
       <button class="cart-icon-btn" id="cartIconBtn" onclick="openCart()" aria-label="Carrito">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M1 1h3l2.6 13.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 6H5"/></svg>
@@ -7276,6 +7286,27 @@ var CURRENT_CUSTOMER = { id: null, profileComplete: false, name: null };
 function updateAccountNameDisplay(){
   var el = document.getElementById('accountNameLabel');
   if (!el) return;
+  // Fix 261: boton de cuenta visible -- "Iniciar sesion" (pastilla morada) o
+  // "Hola, Carlos" con avatar de inicial. El label suelto de antes queda oculto.
+  var btn = document.getElementById('accountIconBtn'), txt = document.getElementById('accountBtnText'), av = document.getElementById('accountAvatar');
+  var L = { es: ['Iniciar sesión', 'Hola, '], en: ['Sign in', 'Hi, '], fr: ['Connexion', 'Bonjour '] }[typeof currentLang !== 'undefined' ? currentLang : 'es'] || ['Iniciar sesión', 'Hola, '];
+  if (btn && txt && av){
+    if (CURRENT_CUSTOMER.id){
+      var fn = (CURRENT_CUSTOMER.name || '').split(/\s+/)[0] || '';
+      fn = fn ? fn.charAt(0).toUpperCase() + fn.slice(1).toLowerCase() : '';
+      btn.classList.add('is-logged');
+      txt.textContent = fn ? L[1] + fn : ({ es: 'Mi cuenta', en: 'My account', fr: 'Mon compte' }[currentLang] || 'Mi cuenta');
+      if (fn) av.textContent = fn.charAt(0);
+      btn.setAttribute('aria-label', txt.textContent);
+    } else {
+      btn.classList.remove('is-logged');
+      txt.textContent = L[0];
+      av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+      btn.setAttribute('aria-label', L[0]);
+    }
+  }
+  el.style.display = 'none'; el.textContent = '';
+  return;
   if (CURRENT_CUSTOMER.id && CURRENT_CUSTOMER.name){
     var firstName = CURRENT_CUSTOMER.name.split(/\s+/)[0];
     // Muchos proveedores (Google/Facebook/registro por teléfono) regresan el
@@ -7591,6 +7622,7 @@ function applyLanguage(lang){
     if (dict[hkey] !== undefined) htmlEls[j].innerHTML = dict[hkey];
   }
 
+  if (typeof updateAccountNameDisplay === 'function' && typeof CURRENT_CUSTOMER !== 'undefined') updateAccountNameDisplay(); // Fix 261
   document.getElementById('bmNacar').textContent = V.nacar[lang].bmLabel;
   document.getElementById('bmVigor').textContent = V.vigor[lang].bmLabel;
   document.getElementById('bmRoble').textContent = V.roble[lang].bmLabel;
