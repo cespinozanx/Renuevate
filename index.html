@@ -737,6 +737,15 @@ body.viewing-product-page .home-only{display:none;}
 .bag-add-btn{font-size:10.5px; letter-spacing:.8px; text-transform:uppercase; font-weight:700; background:var(--navy); color:#fff; border:none; border-radius:20px; padding:7px 12px; cursor:pointer; white-space:nowrap;}
 .bag-add-btn:hover{background:#3F3F3F;}
 .cart-foot{padding:20px 24px; border-top:1px solid var(--line);}
+/* Fix 255 (Carlos: "no veo la brocha ni como quitar items"): en pantallas bajas
+   la lista de productos (.cart-items, flex:1 + overflow) se encogia a 0 px y
+   solo se veian la bolsa sugerida y el subtotal. Ahora todo el panel hace
+   scroll, la lista nunca se colapsa y el pie (subtotal + pagar) queda fijo abajo. */
+.cart-panel{height:100vh; height:100dvh; overflow-y:auto; overscroll-behavior:contain;}
+.cart-items{flex:1 0 auto; overflow:visible; min-height:90px;}
+.cart-bag-upsell{flex:0 0 auto;}
+.cart-head{position:sticky; top:0; background:#fff; z-index:2;}
+.cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
 .cart-checkout-note{font-size:11px; color:var(--grey); margin-top:8px; text-align:center; line-height:1.5;}
 
