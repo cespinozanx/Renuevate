@@ -745,6 +745,7 @@ body.viewing-product-page .home-only{display:none;}
 .cart-items{flex:1 0 auto; overflow:visible; min-height:90px;}
 .cart-bag-upsell{flex:0 0 auto;}
 .cart-head{position:sticky; top:0; background:#fff; z-index:2;}
+.cart-empty-all{display:block; margin:6px 0 4px auto; background:none; border:0; padding:4px 0; color:#B3261E; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; font-family:inherit;}
 .cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
 .cart-checkout-note{font-size:11px; color:var(--grey); margin-top:8px; text-align:center; line-height:1.5;}
@@ -4683,6 +4684,23 @@ function changeCartQty(sku, newQty, shade){
   .finally(function(){ delete CART_QTY_BUSY[busyKey]; });
 }
 
+function emptyCart(btn){
+  if (btn && !btn.dataset.confirm){
+    btn.dataset.confirm = '1';
+    btn.textContent = { es: '¿Seguro? Toca otra vez para vaciar', en: 'Sure? Tap again to empty', fr: 'Sûr ? Touchez encore' }[currentLang] || '¿Seguro? Toca otra vez para vaciar';
+    setTimeout(function(){ if (btn && btn.isConnected && btn.dataset.confirm){ delete btn.dataset.confirm; btn.textContent = { es: 'Vaciar carrito', en: 'Empty cart', fr: 'Vider le panier' }[currentLang] || 'Vaciar carrito'; } }, 4000);
+    return;
+  }
+  if (!CURRENT_CUSTOMER.id){
+    var gc = hydrateGuestCart();
+    ((gc && gc.items) || []).forEach(function(it){ guestRemoveItem(it.sku, it.shade); });
+    renderCartPanel(hydrateGuestCart());
+    return;
+  }
+  fetch(AZURA_CONFIG.CART_ENDPOINT, { method: 'DELETE' })
+    .then(function(r){ if (r.status === 401){ handleSessionExpired(); return null; } return r.json(); })
+    .then(function(data){ if (data && data.ok) renderCartPanel(data.cart); });
+}
 function removeCartItem(sku, shade){
   if (!CURRENT_CUSTOMER.id){ guestRemoveItem(sku, shade); renderCartPanel(hydrateGuestCart()); return; }
   // Fix 109: customerId ya no viaja en la URL (ver nota en refreshCart).
@@ -4754,6 +4772,11 @@ function renderCartPanel(cart){
       html += '</div>';
     }
 
+    // Fix 256: vaciar el carrito completo en 2 clics (sin alert del navegador).
+    if (items.length){
+      var emptyLbl = { es: 'Vaciar carrito', en: 'Empty cart', fr: 'Vider le panier' }[currentLang] || 'Vaciar carrito';
+      html += '<button type="button" class="cart-empty-all" onclick="emptyCart(this)">' + emptyLbl + '</button>';
+    }
     itemsEl.innerHTML = html;
   }
   subtotalEl.textContent = formatMXN(cart.subtotal || 0);
