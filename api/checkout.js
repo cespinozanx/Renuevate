@@ -512,15 +512,20 @@ async function handleCreateClipLink(req, res) {
       data = await resp.json().catch(() => ({}));
     } catch (e) {
       await sessions.updateOne({ _id: ins.insertedId }, { $set: { status: 'failed', failure: 'CLIP_UNREACHABLE', updated_at: new Date() } });
-      console.error('checkout.js (clip) - no se pudo contactar a Clip:', e && e.name);
-      res.status(502).json({ error: 'No se pudo iniciar el pago con Clip. Intenta de nuevo en unos minutos.' });
+      console.error('checkout.js (clip) - no se pudo contactar a Clip:', e && e.name, e && e.message);
+      const detail = env === 'test' ? ` [modo prueba: ${e && e.name}${e && e.message ? ' · ' + String(e.message).slice(0, 120) : ''} · base ${clipApiBase(env)}]` : '';
+      res.status(502).json({ error: 'No se pudo iniciar el pago con Clip. Intenta de nuevo en unos minutos.' + detail });
       return;
     }
 
     if (!resp.ok || !data || !data.payment_request_id || !isClipUrl(data.payment_request_url)) {
-      await sessions.updateOne({ _id: ins.insertedId }, { $set: { status: 'failed', failure: 'CLIP_REJECTED', updated_at: new Date() } });
-      console.error('checkout.js (clip) - Clip rechazo el link de pago:', { http: resp.status, error_code: data && data.error_code, session: ref });
-      res.status(502).json({ error: 'No se pudo crear el pago en Clip. Intenta de nuevo.' });
+      // Fix 258: se guarda (y en modo prueba se muestra) la causa exacta que devolvio Clip.
+      const clipMsg = String((data && (data.message || data.error || data.detail || data.error_description)) || '').replace(/[\r\n]+/g, ' ').slice(0, 160);
+      const clipCode = String((data && (data.error_code || data.code)) || '').slice(0, 60);
+      await sessions.updateOne({ _id: ins.insertedId }, { $set: { status: 'failed', failure: 'CLIP_REJECTED', clip_http: resp.status, clip_error_code: clipCode || null, clip_message: clipMsg || null, updated_at: new Date() } });
+      console.error('checkout.js (clip) - Clip rechazo el link de pago:', { env, http: resp.status, error_code: clipCode, message: clipMsg, session: ref });
+      const detail = env === 'test' ? ` [modo prueba: HTTP ${resp.status}${clipCode ? ' · ' + clipCode : ''}${clipMsg ? ' · ' + clipMsg : ''}]` : '';
+      res.status(502).json({ error: 'No se pudo crear el pago en Clip. Intenta de nuevo.' + detail });
       return;
     }
 
