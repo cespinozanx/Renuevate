@@ -8023,7 +8023,58 @@ function renderChatQuickButtons(){
 }
 
 /* Estado de la conversacion guiada de Julieta (objetivo, refinamiento, idioma ya detectado) */
-var JULIETA = { goal: null, refine: null, langChecked: false, pendingOptions: null };
+var JULIETA = { goal: null, refine: null, langChecked: false, pendingOptions: null, aiHistory: [], aiOff: false, aiBusy: false };
+/* ===================== Fix 248: Julieta con IA (Claude API) =====================
+   POST /api/products?action=chat. El servidor lleva el control de gasto
+   (tope diario y mensual) y la base de conocimiento; aqui solo se manda el
+   historial corto y se pinta la respuesta. Cualquier falla => chat de reglas. */
+function julietaAIAvailable(){ return !JULIETA.aiOff && !JULIETA.aiBusy && typeof fetch === 'function'; }
+function escapeChatHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function formatAIReply(t){
+  var h = escapeChatHtml(t);
+  h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  h = h.replace(/(https:\/\/(?:renuevatehoy\.vercel\.app|seytu\.omnilife\.com|guia-seytu\.omnilife\.com|portal\.omnilife\.com)[^\s<)]*)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  return h.replace(/\n+/g, '<br>');
+}
+function findProductForChat(sku){
+  var verts = ['nacar','vigor','roble'];
+  for (var i = 0; i < verts.length; i++){
+    var vd = V[verts[i]] && V[verts[i]][currentLang];
+    var ps = (vd && vd.products) || [];
+    for (var k = 0; k < ps.length; k++){ if (ps[k].sku === sku && !ps[k].dummy) return { p: ps[k], v: verts[i], score: 999 }; }
+  }
+  return null;
+}
+function askJulietaAI(text){
+  JULIETA.aiBusy = true;
+  JULIETA.aiHistory.push({ role: 'user', content: text });
+  if (JULIETA.aiHistory.length > 10) JULIETA.aiHistory = JULIETA.aiHistory.slice(-10);
+  showTyping();
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, 22000);
+  var fail = function(disable){
+    JULIETA.aiHistory.pop();
+    if (disable) JULIETA.aiOff = true;
+    hideTyping();
+    sendChatLegacy(text);
+  };
+  fetch('/api/products?action=chat', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+    body: JSON.stringify({ messages: JULIETA.aiHistory, lang: currentLang }), signal: ctrl ? ctrl.signal : undefined
+  }).then(function(r){ return r.json().catch(function(){ return { ok: false, code: 'BAD_JSON' }; }); })
+    .then(function(j){
+      if (!j || !j.ok || !j.reply){ fail(j && (j.code === 'AI_OFF' || j.code === 'BUDGET')); return; }
+      hideTyping();
+      JULIETA.aiHistory.push({ role: 'assistant', content: j.reply });
+      addChatMsg(formatAIReply(j.reply), 'bot');
+      var cards = '';
+      (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) cards += chatProductResultCardHtml(m); });
+      if (cards) addChatMsg(cards, 'bot');
+      if (j.whatsapp) addChatMsg(waButtonHtml(DYN[currentLang].julieta.talkHumanLabel()), 'bot');
+    })
+    .catch(function(){ fail(false); })
+    .then(function(){ clearTimeout(timer); JULIETA.aiBusy = false; });
+}
 
 /* Lista numerada y seleccionable (reemplaza temporalmente los accesos rápidos de FAQ) */
 function renderDynamicOptions(options){
@@ -8301,6 +8352,23 @@ function sendChat(){
 
   if (textHasAny(text, MEDICAL_TRIGGERS)){ showTyping(); setTimeout(function(){ hideTyping(); answerMedicalGuard(); }, 500); return; }
   if (textHasAny(text, COMPLAINT_TRIGGERS)){ showTyping(); setTimeout(function(){ hideTyping(); answerComplaintGuard(); }, 500); return; }
+  if (detectFrustration(text)){ showTyping(); setTimeout(function(){ hideTyping(); answerFrustrationGuard(); }, 500); return; }
+
+  // Fix 248: si el visitante nombra un producto puntual, la tarjeta sale al
+  // instante (sin gastar IA). Lo demas lo contesta Julieta con IA; si la IA no
+  // esta disponible (sin llave, tope de gasto, error) cae al chat de reglas.
+  var quickMatches = findChatProductMatches(text, 3);
+  if (quickMatches.length && quickMatches[0].score >= 999){
+    var strongOnly = quickMatches.filter(function(m){ return m.score >= 999; });
+    showTyping(); setTimeout(function(){ hideTyping(); renderChatProductResults(strongOnly); }, 400);
+    return;
+  }
+  if (julietaAIAvailable()){ askJulietaAI(text); return; }
+  sendChatLegacy(text);
+}
+
+/* Fix 248: chat de reglas de siempre (respaldo cuando la IA no responde). */
+function sendChatLegacy(text){
   if (textHasAny(text, CERT_TRIGGERS)){ showTyping(); setTimeout(function(){ hideTyping(); answerCertUnknown(); }, 500); return; }
   if (textHasAny(text, LOCATION_TRIGGERS)){ showTyping(); setTimeout(function(){ hideTyping(); answerLocationGuard(); }, 500); return; }
   if (detectFrustration(text)){ showTyping(); setTimeout(function(){ hideTyping(); answerFrustrationGuard(); }, 500); return; }

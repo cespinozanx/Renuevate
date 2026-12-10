@@ -11,10 +11,13 @@
 // GET /api/products?includeInactive=1 -> Fix 137: tambien incluye los
 //   marcados status:'inactive' (ver nota junto al filtro mas abajo). Solo lo
 //   usa la hidratacion del catalogo publico en index.html.
+// POST /api/products?action=chat  -> Fix 248: chat Julieta con IA (lib/chatAI.js).
+//   Vive aqui por el tope de 12 funciones del plan Hobby.
 
 const { MongoClient } = require('mongodb');
 const { applyCors } = require('../lib/cors');
 const { checkRateLimit } = require('../lib/rateLimit');
+const { handleChat } = require('../lib/chatAI');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'azura';
@@ -30,10 +33,11 @@ async function getDb() {
 }
 
 module.exports = async (req, res) => {
-  applyCors(req, res, 'GET, OPTIONS');
+  applyCors(req, res, 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
+  if (req.method === 'POST' && (req.query || {}).action === 'chat') { return handleChat(req, res, getDb); }
   if (req.method !== 'GET') { res.status(405).json({ error: 'Method not allowed' }); return; }
 
   try {

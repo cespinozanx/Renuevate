@@ -265,3 +265,13 @@ Los iconos del footer ya estan conectados a `AZURA_CONFIG.SOCIAL_INSTAGRAM_URL`,
 3. **Que falta construir (no existe hoy):** un endpoint `api/checkout.js` que cree una "Payment Intent" o sesion de Checkout del lado del servidor; un webhook `api/stripe-webhook.js` que reciba la confirmacion real del pago (nunca marcar una orden como "pagada" solo porque el navegador dijo que si); actualizar `db/schema.md` para que `orders` tenga un campo `payment_status` con maquina de estados (`pending` → `paid`/`failed`).
 4. **Control ISO 27001 sobre la base de datos:** ya que ningun dato de tarjeta completo toca tu Mongo, el control principal es de **gobierno y acceso** (A.9 - control de acceso): asegurar que `MONGODB_URI` tenga usuario con permisos minimos (no admin), que Atlas tenga IP allowlist o VPC peering en vez de "0.0.0.0/0" para produccion real, y que los backups automaticos de Atlas esten activos (ya vienen en M0/M10+).
 5. **Antes de cobrar dinero real:** validar con tu contador/abogado el tema fiscal (facturacion, RFC del receptor de pagos) — eso es independiente de la arquitectura tecnica y no lo cubre este documento.
+
+---
+
+## 14. Julieta con IA (Fix 248)
+
+- El chat contesta con la API de Anthropic (modelo `claude-haiku-5-5`) usando una base de conocimiento propia: `lib/chatKnowledge.js`, generada con `node scripts\generar-kb-chat.js` a partir de `db/seed-products.js` (precios, beneficios, modo de uso e ingredientes tomados de seytu.omnilife.com) + politicas de la tienda + marca SEYTU + Familia Omnilife. No consulta seytu.omnilife.com en cada pregunta. **Regenerarla y subirla tras cambiar catalogo o precios.**
+- Endpoint: `POST /api/products?action=chat` (dentro de products.js por el tope de 12 funciones).
+- Tope de gasto: 3 USD por dia y 70 USD por mes (hora de Cancun), medido con el uso real de cada respuesta y guardado en la coleccion `ai_usage` (`d:AAAA-MM-DD` y `m:AAAA-MM`). Al llegar al tope, el chat vuelve solo al modo de reglas. Los topes se cambian con `AI_DAILY_LIMIT_USD` / `AI_MONTHLY_LIMIT_USD` en Vercel.
+- Por visitante: 12 mensajes cada 5 minutos. No se guardan conversaciones.
+- Variable obligatoria en Vercel: `ANTHROPIC_API_KEY` (Sensitive) y Redeploy. Recomendado ademas: limite de gasto mensual en console.anthropic.com (segunda barrera).
