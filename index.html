@@ -7838,6 +7838,13 @@ function askJulietaAI(text){
       (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) cards += chatAIProductCardHtml(m); });
       if (cards) addChatMsg(cards, 'bot');
       if (j.whatsapp) addChatMsg(waButtonHtml(DYN[currentLang].julieta.talkHumanLabel()), 'bot');
+      // Fix 254: opciones rapidas sugeridas por Julieta (se tocan en lugar de escribir).
+      if (j.options && j.options.length){
+        renderDynamicOptions(j.options.map(function(lbl){
+          var safe = escapeChatHtml(lbl);
+          return { label: safe, action: function(){ if (julietaAIAvailable()) askJulietaAI(lbl); else sendChatLegacy(lbl); } };
+        }));
+      }
     })
     .catch(function(){ fail(false); })
     .then(function(){ clearTimeout(timer); JULIETA.aiBusy = false; });
