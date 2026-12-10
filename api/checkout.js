@@ -353,10 +353,31 @@ function clipEnv() {
   return v === 'prod' || v === 'production' || v === 'produccion' ? 'prod' : 'test';
 }
 
-function clipAuthHeader(env) {
+// Fix 259: limpia espacios, saltos de linea y comillas que se cuelan al pegar en Vercel
+// (causa tipica de HTTP 401 con llaves correctas).
+function cleanSecret(v) { return String(v || '').trim().replace(/^["']|["']$/g, '').trim(); }
+
+function clipCreds(env) {
   const e = env === 'prod' ? 'PROD' : (env === 'test' ? 'TEST' : (clipEnv() === 'prod' ? 'PROD' : 'TEST'));
-  const key = process.env[`CLIP_${e}_API_KEY`];
-  const secret = process.env[`CLIP_${e}_SECRET_KEY`];
+  const rawKey = process.env[`CLIP_${e}_API_KEY`];
+  const rawSecret = process.env[`CLIP_${e}_SECRET_KEY`];
+  return { e, rawKey: String(rawKey || ''), rawSecret: String(rawSecret || ''), key: cleanSecret(rawKey), secret: cleanSecret(rawSecret) };
+}
+
+// Diagnostico sin exponer secretos: solo formato (prefijo test_, largo, si traia espacios).
+function clipCredsDiagnostic(env) {
+  const c = clipCreds(env);
+  const parts = [
+    `llave ${c.e}: ${c.key ? c.key.length + ' car.' : 'VACIA'}`,
+    c.key ? (c.key.startsWith('test_') ? 'prefijo test_' : 'SIN prefijo test_') : null,
+    `secreta: ${c.secret ? c.secret.length + ' car.' : 'VACIA'}`,
+    (c.rawKey !== c.key || c.rawSecret !== c.secret) ? 'traian espacios/comillas (ya se limpian)' : null,
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function clipAuthHeader(env) {
+  const { key, secret } = clipCreds(env);
   if (!key || !secret) return null;
   return 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64');
 }
@@ -524,7 +545,8 @@ async function handleCreateClipLink(req, res) {
       const clipCode = String((data && (data.error_code || data.code)) || '').slice(0, 60);
       await sessions.updateOne({ _id: ins.insertedId }, { $set: { status: 'failed', failure: 'CLIP_REJECTED', clip_http: resp.status, clip_error_code: clipCode || null, clip_message: clipMsg || null, updated_at: new Date() } });
       console.error('checkout.js (clip) - Clip rechazo el link de pago:', { env, http: resp.status, error_code: clipCode, message: clipMsg, session: ref });
-      const detail = env === 'test' ? ` [modo prueba: HTTP ${resp.status}${clipCode ? ' · ' + clipCode : ''}${clipMsg ? ' · ' + clipMsg : ''}]` : '';
+      const credInfo = (resp.status === 401 || resp.status === 403) ? ' · ' + clipCredsDiagnostic(env) : '';
+      const detail = env === 'test' ? ` [modo prueba: HTTP ${resp.status}${clipCode ? ' · ' + clipCode : ''}${clipMsg ? ' · ' + clipMsg : ''}${credInfo}]` : '';
       res.status(502).json({ error: 'No se pudo crear el pago en Clip. Intenta de nuevo.' + detail });
       return;
     }
