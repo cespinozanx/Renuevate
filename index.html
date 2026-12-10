@@ -794,6 +794,20 @@ body.viewing-product-page .home-only{display:none;}
    primero tener una direccion de envio, es mandatorio, pidelo") -- ver
    updateCheckoutGating() en el JS. */
 .cart-address-warning{color:#B3261E; font-size:12px; text-align:center; margin-bottom:8px; line-height:1.4;}
+/* Fix 257 (Carlos: "quita lo de las bolsas y compacta Enviar a"): el carrito
+   deja todo el espacio a los productos. Bolsas sugeridas fuera; "Enviar a" en
+   una sola linea (la direccion se corta con ...) con "Cambiar" a la derecha. */
+.cart-bag-upsell{display:none !important;}
+.cart-foot{padding:12px 24px 14px;}
+.cart-shipto{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px; padding:7px 10px; margin-bottom:10px;}
+.cart-shipto-label{margin:0; font-size:10px; white-space:nowrap;}
+.cart-shipto-value{margin:0; font-size:12px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+.cart-shipto-change{font-size:0; white-space:nowrap;}
+.cart-shipto-change::after{content:"Cambiar"; font-size:11.5px;}
+html[lang^="en"] .cart-shipto-change::after{content:"Change";}
+html[lang^="fr"] .cart-shipto-change::after{content:"Modifier";}
+.cart-subtotal{margin-bottom:10px;}
+.cart-checkout-note{margin-top:6px;}
 .account-logout-link{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid #B23A3A; border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:700; letter-spacing:.3px; color:#B23A3A; cursor:pointer; white-space:nowrap; flex-shrink:0; transition:background .15s,color .15s;}
 .account-logout-link:hover{background:#B23A3A; color:#fff;}
 /* Fix 228: el cierre de sesion se perdia (link chico y subrayado). Ahora boton con borde arriba y barra fija al fondo del modal, visible aunque se haga scroll */
@@ -5866,7 +5880,7 @@ function updateCartShipTo(list){
   var el = document.getElementById('cartShipToValue');
   if (!wrap || !el) return;
   if (!CURRENT_CUSTOMER.id){ wrap.style.display = 'none'; CART_HAS_ADDRESS = false; updateCheckoutGating(); return; }
-  wrap.style.display = 'block';
+  wrap.style.display = 'grid'; // Fix 257: una sola linea
   if (!list || !list.length){
     el.textContent = DYN[currentLang].shipToNone();
     CART_HAS_ADDRESS = false;
@@ -5876,6 +5890,7 @@ function updateCartShipTo(list){
   var def = list[0];
   for (var i=0;i<list.length;i++){ if (list[i].is_default){ def = list[i]; break; } }
   el.textContent = (def.label ? (def.label + ' — ') : '') + formatAddressSummary(def);
+  el.title = el.textContent; // direccion completa al pasar el mouse
   CART_HAS_ADDRESS = true;
   updateCheckoutGating();
 }
