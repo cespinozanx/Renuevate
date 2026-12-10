@@ -402,7 +402,10 @@ async function handleOmnilifeFamily(req, res, body) {
     // Idempotente por celular: la misma persona conserva su enlace.
     const existing = await leads.findOne({ phone }, { projection: { token: 1, whatsapp: 1 } });
     const token = existing && existing.token ? existing.token : crypto.randomBytes(18).toString('base64url');
-    const link = omniJoinLink();
+    // Fix 263: solicitud de inscripcion SEYTU atendida por Renuevate (sin enlaces externos).
+    const link = siteUrl();
+    const state = typeof body.state === 'string' ? body.state.replace(/[^A-Za-zÀ-ÿñÑ .-]/g, '').trim().slice(0, 40) : null;
+    const channel = body.channel === 'login' ? 'login' : 'web';
 
     let whatsapp = { status: 'not_configured' };
     const lastSent = existing && existing.whatsapp && existing.whatsapp.sent_at ? new Date(existing.whatsapp.sent_at) : null;
@@ -423,6 +426,9 @@ async function handleOmnilifeFamily(req, res, body) {
           phone,
           lang: ['es', 'en', 'fr'].includes(body.lang) ? body.lang : 'es',
           consent: { privacy: true, whatsapp: true, at: now, version: 'v1' },
+          state: state || null,
+          channel,
+          request: 'seytu_membership',
           link,
           status: whatsapp.status === 'sent' || whatsapp.status === 'recently_sent' ? 'whatsapp_sent' : 'link_created',
           whatsapp,

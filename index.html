@@ -790,8 +790,24 @@ body.viewing-product-page .home-only{display:none;}
 .cart-checkout-note{justify-content:center; gap:20px; flex-wrap:wrap;}
 #cartCheckoutNote[style*="block"]{display:flex !important;}
 .cart-checkout-note span{display:inline-flex; align-items:center; gap:5px;}
+.cart-checkout-note span + span{margin-left:16px;}
 .cart-checkout-note svg{color:#6B3FA0;}
 .cart-subtotal span:last-child{font-size:17px;}
+.cart-eta{display:flex; gap:10px; align-items:flex-start; background:#F4EEFB; border-radius:10px; padding:9px 12px; margin-bottom:10px; color:#3D2A57;}
+.cart-eta svg{flex:none; margin-top:2px; color:#6B3FA0;}
+.cart-eta b{display:block; font-size:12.5px;}
+.cart-eta span{display:block; font-size:11.5px; color:var(--grey);}
+.auth-seytu{display:flex; gap:10px; align-items:flex-start; background:#F4EEFB; border:1px solid #E2D6F2; border-radius:10px; padding:10px 12px; margin:14px 0 6px; font-size:12.5px; line-height:1.4; color:#3D2A57; cursor:pointer;}
+.auth-seytu input{margin-top:2px; accent-color:#6B3FA0; width:16px; height:16px; flex:none;}
+.auth-seytu b{color:#6B3FA0;}
+.seytu-modal{position:relative; max-width:440px;}
+.eyebrow-seytu{display:block; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6B3FA0; font-weight:700; margin-bottom:6px;}
+.seytu-offer{display:inline-block; background:#F1EAFB; color:#5A2F8F; font-weight:800; font-size:12px; border-radius:999px; padding:5px 12px; margin:2px 0 10px;}
+.seytu-phone{display:flex; gap:8px;} .seytu-phone select{flex:0 0 112px;} .seytu-phone input{flex:1; min-width:0;}
+.seytu-note{font-size:11.5px; color:var(--grey); line-height:1.5; margin:8px 0 4px;}
+.seytu-btn{background:#6B3FA0 !important; color:#fff !important;} .seytu-btn:disabled{opacity:.45; cursor:not-allowed;}
+.seytu-modal input[type="email"], .seytu-modal select{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:2px; font-size:14.5px; font-family:inherit;}
+@media(max-width:760px){ .seytu-modal input, .seytu-modal select{font-size:16px !important;} }
 .cart-empty-all{display:block; margin:6px 0 4px auto; background:none; border:0; padding:4px 0; color:#B3261E; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; font-family:inherit;}
 .cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
@@ -1535,7 +1551,7 @@ var AZURA_CONFIG = {
 <div class="topbar">
   <div class="container">
     <div class="topbar-links">
-      <span data-i18n="top.shipping">Envío calculado en checkout . Entrega en 4 días hábiles</span>
+      <!-- Fix 263: el aviso de envio se movio al carrito (fecha estimada de entrega). -->
       <span data-i18n="top.location">Cancun . Mexico</span>
       <span data-i18n="top.tagline">Bienestar real, para cada etapa de tu vida</span>
     </div>
@@ -1958,12 +1974,62 @@ var AZURA_CONFIG = {
           <span data-i18n="nl.facebook">Continuar con Facebook</span>
         </button>
       </div>
+      <!-- Fix 263: inscripcion a SEYTU desde el login (se pide lo demas despues de entrar). -->
+      <label class="auth-seytu">
+        <input type="checkbox" id="authSeytuOptIn">
+        <span><b data-i18n="seytu.optTitle">Quiero inscribirme a SEYTÚ</b> <span data-i18n="seytu.optText">y comprar con descuentos de hasta 40%. Te pedimos unos datos al entrar.</span></span>
+      </label>
       <div class="pm-error" id="authSocialError"></div>
       <p class="auth-switch" id="authSwitchLine">
         <span>Nuevo en Renuévate?</span>
         <a onclick="setAuthTab('signup')">Crea tu cuenta</a>
       </p>
       <div class="auth-privacy-note" data-i18n-html="auth.privacyNote">Usamos tu correo de Google o Facebook solo para identificarte y guardar tus promociones. <b>Nunca vemos ni guardamos tu contraseña</b> — cumplimos ISO 27001 y minimizacion de datos personales. <a onclick="openPrivacyModal()" data-i18n="auth.privacyLink">Ver aviso de privacidad completo.</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- Fix 263: solicitud de inscripcion a SEYTU (despues del login). La atiende
+     Renuevate por WhatsApp; no se manda al cliente a ningun otro sitio. -->
+<div class="profile-modal-overlay" id="seytuModalOverlay" onclick="if(event.target===this)closeSeytuModal()">
+  <div class="profile-modal seytu-modal" role="dialog" aria-modal="true" aria-labelledby="seytuTitle">
+    <button class="privacy-modal-close" onclick="closeSeytuModal()" aria-label="Cerrar">&times;</button>
+    <div id="seytuStepForm">
+      <span class="eyebrow-seytu" data-i18n="seytu.eyebrow">Inscripción SEYTÚ</span>
+      <h3 id="seytuTitle" data-i18n="seytu.title">Compra con descuento de empresaria</h3>
+      <span class="seytu-offer" data-i18n="seytu.offer">25% en tu primera compra y hasta 40% después</span>
+      <p class="pm-subtitle" data-i18n="seytu.subtitle">Déjanos estos datos y una asesora de Renuévate te contacta por WhatsApp para completar tu inscripción.</p>
+      <form id="seytuForm" onsubmit="submitSeytuForm(event)" novalidate>
+        <div class="pm-field"><label for="seytuName" data-i18n="seytu.name">Nombre completo</label><input type="text" id="seytuName" autocomplete="name" maxlength="80"></div>
+        <div class="pm-field"><label for="seytuEmail" data-i18n="seytu.email">Correo electrónico</label><input type="email" id="seytuEmail" autocomplete="email" maxlength="120"></div>
+        <div class="pm-field"><label for="seytuPhone" data-i18n="seytu.phone">Celular (WhatsApp)</label>
+          <div class="seytu-phone">
+            <select id="seytuCountry" aria-label="Código de país">
+              <option value="52" data-len="10" selected>MX +52</option><option value="1" data-len="10">US/CA +1</option>
+              <option value="502" data-len="8">GT +502</option><option value="503" data-len="8">SV +503</option>
+              <option value="57" data-len="10">CO +57</option><option value="34" data-len="9">ES +34</option>
+            </select>
+            <input type="tel" id="seytuPhone" inputmode="tel" autocomplete="tel-national" maxlength="24" placeholder="998 123 4567">
+          </div>
+        </div>
+        <div class="pm-field"><label for="seytuState" data-i18n="seytu.state">Estado donde vives</label><input type="text" id="seytuState" autocomplete="address-level1" maxlength="40" placeholder="Quintana Roo"></div>
+        <label class="pm-consent"><input type="checkbox" id="seytuConsent" onchange="document.getElementById('seytuSubmit').disabled=!this.checked"> <span data-i18n-html="seytu.consent">Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y que me contacten por WhatsApp.</span></label>
+        <p class="seytu-note" data-i18n="seytu.note">La inscripción incluye un kit de inicio (desde $690 MXN). Tus precios de empresaria aplican en tus siguientes compras.</p>
+        <div class="pm-actions">
+          <button type="submit" class="btn btn-dark seytu-btn" id="seytuSubmit" disabled data-i18n="seytu.submit">Enviar solicitud</button>
+          <button type="button" class="btn btn-outline" onclick="closeSeytuModal()" data-i18n="seytu.later">Ahora no</button>
+        </div>
+        <div class="pm-error" id="seytuError" role="alert"></div>
+      </form>
+    </div>
+    <div id="seytuStepDone" style="display:none;">
+      <span class="eyebrow-seytu" data-i18n="seytu.eyebrow">Inscripción SEYTÚ</span>
+      <h3 id="seytuDoneTitle"></h3>
+      <p class="pm-subtitle" data-i18n="seytu.doneText">Recibimos tu solicitud. Una asesora te escribe por WhatsApp en horario hábil para completar tu inscripción. Si quieres avanzar ya, escríbenos:</p>
+      <div class="pm-actions" style="flex-direction:column;">
+        <a class="btn btn-dark seytu-btn" id="seytuWaBtn" target="_blank" rel="noopener" data-i18n="seytu.wa">Escribir por WhatsApp</a>
+        <button type="button" class="btn btn-outline" onclick="closeSeytuModal()" data-i18n="seytu.continue">Seguir comprando</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3008,6 +3074,16 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Ayuda", "footer.diag":"Como elegir tu sistema", "footer.shipping":"Envíos y devoluciones", "footer.faq":"Preguntas frecuentes", "footer.chat":"Chatea con el asistente",
     "footer.hCompania":"Compañía", "footer.about":"Sobre Renuévate",
+    "seytu.optTitle":"Quiero inscribirme a SEYTÚ", "seytu.optText":"y comprar con descuentos de hasta 40%. Te pedimos unos datos al entrar.",
+    "seytu.eyebrow":"Inscripción SEYTÚ", "seytu.title":"Compra con descuento de empresaria", "seytu.offer":"25% en tu primera compra y hasta 40% después",
+    "seytu.subtitle":"Déjanos estos datos y una asesora de Renuévate te contacta por WhatsApp para completar tu inscripción.",
+    "seytu.name":"Nombre completo", "seytu.email":"Correo electrónico", "seytu.phone":"Celular (WhatsApp)", "seytu.state":"Estado donde vives",
+    "seytu.consent":'Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y que me contacten por WhatsApp.',
+    "seytu.note":"La inscripción incluye un kit de inicio (desde $690 MXN). Tus precios de empresaria aplican en tus siguientes compras.",
+    "seytu.submit":"Enviar solicitud", "seytu.later":"Ahora no", "seytu.wa":"Escribir por WhatsApp", "seytu.continue":"Seguir comprando",
+    "seytu.doneTitle":"¡Gracias, {name}!", "seytu.doneText":"Recibimos tu solicitud. Una asesora te escribe por WhatsApp en horario hábil para completar tu inscripción. Si quieres avanzar ya, escríbenos:",
+    "seytu.waMsg":"Hola, soy {name}. Quiero inscribirme a SEYTÚ para comprar con descuento.",
+    "seytu.errName":"Escribe tu nombre completo (nombre y apellido).", "seytu.errEmail":"Revisa tu correo electrónico.", "seytu.errPhone":"Revisa tu celular: solo números, sin código de país.", "seytu.errState":"Escribe tu estado.", "seytu.errServer":"No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos por WhatsApp.",
     "heroCats.title":"Cuida tu<br>belleza", "heroCats.cta":"Ir a productos", "heroCats.piel":"Cuidado de la piel", "heroCats.maquillaje":"Maquillaje", "heroCats.capilar":"Capilar", "heroCats.tsystem":"T System",
     "nav.omnilife":"¿Quieres ser parte de la familia Omnilife?",
     "omni.eyebrow":"Familia Omnilife", "omni.subtitleDirect":"Regístrate en minutos con tu enlace y compra tus productos SEYTÚ con precio preferente.", "omni.offer":"25% de descuento desde tu primer pedido", "omni.didYouMean":"¿Quisiste decir {email}?", "omni.title":"Únete a la familia Omnilife", "omni.subtitle":"Regístrate en minutos y compra tus productos favoritos con precio preferente. Te enviamos tu enlace de registro por WhatsApp.",
@@ -3136,6 +3212,16 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Help", "footer.diag":"How to choose your system", "footer.shipping":"Shipping & returns", "footer.faq":"FAQ", "footer.chat":"Chat with the assistant",
     "footer.hCompania":"Company", "footer.about":"About Renuévate",
+    "seytu.optTitle":"I want to join SEYTÚ", "seytu.optText":"and shop with up to 40% off. We'll ask a few details after you sign in.",
+    "seytu.eyebrow":"SEYTÚ membership", "seytu.title":"Shop at member prices", "seytu.offer":"25% off your first order, up to 40% after",
+    "seytu.subtitle":"Leave these details and a Renuévate advisor will contact you on WhatsApp to complete your membership.",
+    "seytu.name":"Full name", "seytu.email":"Email", "seytu.phone":"Mobile (WhatsApp)", "seytu.state":"State you live in",
+    "seytu.consent":'I accept the <a onclick="openPrivacyModal()">Privacy notice</a> and to be contacted on WhatsApp.',
+    "seytu.note":"Membership includes a starter kit (from $690 MXN). Member prices apply to your following orders.",
+    "seytu.submit":"Send request", "seytu.later":"Not now", "seytu.wa":"Message us on WhatsApp", "seytu.continue":"Keep shopping",
+    "seytu.doneTitle":"Thank you, {name}!", "seytu.doneText":"We received your request. An advisor will message you on WhatsApp during business hours. Want to move faster? Message us:",
+    "seytu.waMsg":"Hi, I'm {name}. I want to join SEYTÚ to shop with a discount.",
+    "seytu.errName":"Enter your full name (first and last name).", "seytu.errEmail":"Check your email.", "seytu.errPhone":"Check your mobile: digits only, no country code.", "seytu.errState":"Enter your state.", "seytu.errServer":"We couldn't send your request. Try again or message us on WhatsApp.",
     "heroCats.title":"Care for your<br>beauty", "heroCats.cta":"Shop products", "heroCats.piel":"Skin care", "heroCats.maquillaje":"Makeup", "heroCats.capilar":"Hair care", "heroCats.tsystem":"T System",
     "nav.omnilife":"Want to join the Omnilife family?",
     "omni.eyebrow":"Omnilife family", "omni.subtitleDirect":"Sign up in minutes with your link and buy your SEYTÚ products at a preferred price.", "omni.offer":"25% off from your first order", "omni.didYouMean":"Did you mean {email}?", "omni.title":"Join the Omnilife family", "omni.subtitle":"Sign up in minutes and buy your favorite products at a preferred price. We will send your sign-up link via WhatsApp.",
@@ -3264,6 +3350,16 @@ var I18N = {
     "footer.hVerticales":"System Speciality", "footer.nacar":"System T-Specialist", "footer.vigor":"System Hair Specialist", "footer.roble":"System Spot Specialist",
     "footer.hAyuda":"Aide", "footer.diag":"Comment choisir votre système", "footer.shipping":"Livraison et retours", "footer.faq":"Questions fréquentes", "footer.chat":"Discuter avec l'assistant",
     "footer.hCompania":"Entreprise", "footer.about":"A propos de Renuévate",
+    "seytu.optTitle":"Je veux m'inscrire à SEYTÚ", "seytu.optText":"et acheter avec jusqu'à 40 % de remise. Quelques infos après la connexion.",
+    "seytu.eyebrow":"Inscription SEYTÚ", "seytu.title":"Achetez au prix membre", "seytu.offer":"25 % sur votre première commande, jusqu'à 40 % ensuite",
+    "seytu.subtitle":"Laissez ces informations et une conseillère Renuévate vous contacte sur WhatsApp pour finaliser votre inscription.",
+    "seytu.name":"Nom complet", "seytu.email":"E-mail", "seytu.phone":"Mobile (WhatsApp)", "seytu.state":"État de résidence",
+    "seytu.consent":'J\'accepte l\'<a onclick="openPrivacyModal()">Avis de confidentialité</a> et d\'être contactée sur WhatsApp.',
+    "seytu.note":"L'inscription comprend un kit de démarrage (dès 690 MXN). Les prix membres s'appliquent aux commandes suivantes.",
+    "seytu.submit":"Envoyer la demande", "seytu.later":"Plus tard", "seytu.wa":"Écrire sur WhatsApp", "seytu.continue":"Continuer mes achats",
+    "seytu.doneTitle":"Merci, {name} !", "seytu.doneText":"Demande reçue. Une conseillère vous écrit sur WhatsApp aux heures ouvrées. Pour aller plus vite, écrivez-nous :",
+    "seytu.waMsg":"Bonjour, je suis {name}. Je souhaite m'inscrire à SEYTÚ pour acheter avec remise.",
+    "seytu.errName":"Saisissez votre nom complet.", "seytu.errEmail":"Vérifiez votre e-mail.", "seytu.errPhone":"Vérifiez votre mobile : chiffres uniquement.", "seytu.errState":"Indiquez votre état.", "seytu.errServer":"Envoi impossible. Réessayez ou écrivez-nous sur WhatsApp.",
     "heroCats.title":"Prenez soin de<br>votre beauté", "heroCats.cta":"Voir les produits", "heroCats.piel":"Soins de la peau", "heroCats.maquillaje":"Maquillage", "heroCats.capilar":"Soins capillaires", "heroCats.tsystem":"T System",
     "nav.omnilife":"Envie de rejoindre la famille Omnilife ?",
     "omni.eyebrow":"Famille Omnilife", "omni.subtitleDirect":"Inscrivez-vous en quelques minutes avec votre lien et achetez vos produits SEYTÚ à prix préférentiel.", "omni.offer":"25 % de remise dès votre première commande", "omni.didYouMean":"Vouliez-vous dire {email} ?", "omni.title":"Rejoignez la famille Omnilife", "omni.subtitle":"Inscrivez-vous en quelques minutes et achetez vos produits préférés à prix préférentiel. Nous vous envoyons votre lien d'inscription par WhatsApp.",
@@ -4775,10 +4871,22 @@ function removeCartItem(sku, shade){
 
 /* Fix 260: textos e iconos del carrito renovado */
 var CART_TXT = {
-  es: { stock: 'Disponible · Llega en 4 días hábiles', each: 'c/u', later: 'Guardar', empty: 'Tu carrito está vacío', shop: 'Ver productos', freeOk: '¡Tu pedido tiene envío GRATIS!', freeLeft: 'Te faltan {x} para envío GRATIS', items: function(n){ return n === 1 ? '1 producto' : n + ' productos'; }, secure: 'Pago seguro con Clip', ship: 'Envío a todo México' },
-  en: { stock: 'In stock · Arrives in 4 business days', each: 'each', later: 'Save', empty: 'Your cart is empty', shop: 'Shop products', freeOk: 'Your order ships FREE!', freeLeft: '{x} away from FREE shipping', items: function(n){ return n === 1 ? '1 item' : n + ' items'; }, secure: 'Secure payment with Clip', ship: 'Ships across Mexico' },
-  fr: { stock: 'En stock · Livré en 4 jours ouvrés', each: "l'unité", later: 'Garder', empty: 'Votre panier est vide', shop: 'Voir les produits', freeOk: 'Livraison GRATUITE !', freeLeft: 'Plus que {x} pour la livraison GRATUITE', items: function(n){ return n === 1 ? '1 article' : n + ' articles'; }, secure: 'Paiement sécurisé avec Clip', ship: 'Livraison dans tout le Mexique' }
+  es: { stock: 'Disponible', each: 'c/u', later: 'Guardar', empty: 'Tu carrito está vacío', shop: 'Ver productos', freeOk: '¡Tu pedido tiene envío GRATIS!', freeLeft: 'Te faltan {x} para envío GRATIS', items: function(n){ return n === 1 ? '1 producto' : n + ' productos'; }, secure: 'Pago seguro con Clip', ship: 'Envío a todo México' },
+  en: { stock: 'In stock', each: 'each', later: 'Save', empty: 'Your cart is empty', shop: 'Shop products', freeOk: 'Your order ships FREE!', freeLeft: '{x} away from FREE shipping', items: function(n){ return n === 1 ? '1 item' : n + ' items'; }, secure: 'Secure payment with Clip', ship: 'Ships across Mexico' },
+  fr: { stock: 'En stock', each: "l'unité", later: 'Garder', empty: 'Votre panier est vide', shop: 'Voir les produits', freeOk: 'Livraison GRATUITE !', freeLeft: 'Plus que {x} pour la livraison GRATUITE', items: function(n){ return n === 1 ? '1 article' : n + ' articles'; }, secure: 'Paiement sécurisé avec Clip', ship: 'Livraison dans tout le Mexique' }
 };
+// Fix 263: fecha estimada de entrega = hoy + 4 dias habiles (lun-vie; pedidos
+// despues de las 14:00 hora Cancun cuentan desde el siguiente dia habil).
+function estimatedDeliveryText(){
+  var now = new Date(Date.now() - 5 * 3600 * 1000); // America/Cancun (UTC-5 fijo)
+  var d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  var added = 0, start = now.getUTCHours() >= 14 ? 1 : 0;
+  var need = 4 + start;
+  while (added < need){ d.setUTCDate(d.getUTCDate() + 1); var wd = d.getUTCDay(); if (wd !== 0 && wd !== 6) added++; }
+  var loc = currentLang === 'en' ? 'en-US' : (currentLang === 'fr' ? 'fr-FR' : 'es-MX');
+  var txt = d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
 var CART_TRASH_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
 var CART_TRUCK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 4h14v11H1zM15 8h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
 var CART_LOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -4883,6 +4991,17 @@ function renderCartPanel(cart){
   subtotalEl.textContent = formatMXN(cart.subtotal || 0);
   var subLbl = document.querySelector('#cartPanel .cart-subtotal span:first-child');
   if (subLbl){ subLbl.textContent = (DYN[currentLang].subtotalLabel ? DYN[currentLang].subtotalLabel() : 'Subtotal') + (totalQty ? ' (' + CTX.items(totalQty) + ')' : ''); }
+  // Fix 263: entrega estimada + nota de costo de envio (antes en el header).
+  var eta = document.getElementById('cartEta');
+  if (!eta){
+    var subRow = document.querySelector('#cartPanel .cart-subtotal');
+    if (subRow){ eta = document.createElement('div'); eta.id = 'cartEta'; eta.className = 'cart-eta'; subRow.parentNode.insertBefore(eta, subRow); }
+  }
+  if (eta){
+    var ETA = { es: ['Entrega estimada:', 'El costo de envío se calcula al pagar.'], en: ['Estimated delivery:', 'Shipping cost is calculated at checkout.'], fr: ['Livraison estimée :', 'Frais de livraison calculés au paiement.'] }[currentLang] || ['Entrega estimada:', 'El costo de envío se calcula al pagar.'];
+    eta.style.display = items.length ? '' : 'none';
+    eta.innerHTML = CART_TRUCK_SVG + '<div><b>' + ETA[0] + ' ' + estimatedDeliveryText() + '</b><span>' + (Number(cart.subtotal || 0) >= 1800 ? CTX.freeOk : ETA[1]) + '</span></div>';
+  }
   var note = document.getElementById('cartCheckoutNote');
   if (note && !note.dataset.cl2){ note.dataset.cl2 = '1'; note.removeAttribute('data-i18n'); }
   if (note){ note.innerHTML = '<span>' + CART_LOCK_SVG + CTX.secure + '</span><span>' + CART_TRUCK_SVG + CTX.ship + '</span>'; }
@@ -5201,6 +5320,56 @@ function renderAboutModal(){
     return '<div class="priv-section"><h4>' + s.h + '</h4><p>' + s.p + '</p></div>';
   }).join('');
 }
+/* ===================== Fix 263: inscripcion SEYTU desde el login ===================== */
+var SEYTU_THEN_PROFILE = false;
+function seytuT(k, v){ var d = I18N[currentLang] || I18N.es; var t = d[k] !== undefined ? d[k] : (I18N.es[k] || ''); if (v) for (var x in v) t = t.split('{' + x + '}').join(v[x]); return t; }
+function openSeytuModal(u, thenProfile){
+  SEYTU_THEN_PROFILE = !!thenProfile;
+  u = u || {};
+  document.getElementById('seytuStepForm').style.display = '';
+  document.getElementById('seytuStepDone').style.display = 'none';
+  document.getElementById('seytuError').textContent = '';
+  var n = document.getElementById('seytuName'), e = document.getElementById('seytuEmail');
+  if (!n.value && (u.name || CURRENT_CUSTOMER.name)) n.value = u.name || CURRENT_CUSTOMER.name;
+  if (!e.value && u.email) e.value = u.email;
+  document.getElementById('seytuSubmit').disabled = !document.getElementById('seytuConsent').checked;
+  document.getElementById('seytuModalOverlay').classList.add('is-open');
+}
+function closeSeytuModal(){
+  document.getElementById('seytuModalOverlay').classList.remove('is-open');
+  if (SEYTU_THEN_PROFILE){ SEYTU_THEN_PROFILE = false; openProfileModal(); }
+}
+function submitSeytuForm(ev){
+  ev.preventDefault();
+  var err = document.getElementById('seytuError'); err.textContent = '';
+  var name = document.getElementById('seytuName').value.replace(/\s+/g, ' ').trim();
+  var email = document.getElementById('seytuEmail').value.trim().toLowerCase();
+  var sel = document.getElementById('seytuCountry'), cc = sel.value, expLen = parseInt(sel.options[sel.selectedIndex].getAttribute('data-len'), 10);
+  var d = String(document.getElementById('seytuPhone').value || '').replace(/\D/g, '');
+  if (d.length === cc.length + expLen && d.indexOf(cc) === 0) d = d.slice(cc.length);
+  if (cc === '52'){ if (d.length === 13 && (d.indexOf('521') === 0 || d.indexOf('044') === 0 || d.indexOf('045') === 0)) d = d.slice(3); if (d.length === 11 && d.charAt(0) === '1') d = d.slice(1); }
+  var state = document.getElementById('seytuState').value.replace(/\s+/g, ' ').trim();
+  if (name.length < 5 || name.split(' ').length < 2) { err.textContent = seytuT('seytu.errName'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(email) || email.indexOf('..') !== -1) { err.textContent = seytuT('seytu.errEmail'); return; }
+  if (d.length !== expLen) { err.textContent = seytuT('seytu.errPhone'); return; }
+  if (state.length < 3) { err.textContent = seytuT('seytu.errState'); return; }
+  if (!document.getElementById('seytuConsent').checked) return;
+  var btn = document.getElementById('seytuSubmit'); btn.disabled = true;
+  fetch('/api/complete-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin',
+    body: JSON.stringify({ source: 'omnilife_family', channel: 'login', full_name: name, email: email, phone: '+' + cc + d, state: state, consent: true, lang: currentLang }) })
+    .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }, function(){ return { ok: false, status: r.status, j: null }; }); })
+    .then(function(res){
+      if (!res.ok && res.status === 400 && res.j && res.j.error){ err.textContent = res.j.error; btn.disabled = false; return; }
+      if (!res.ok){ err.textContent = seytuT('seytu.errServer'); btn.disabled = false; return; }
+      var first = name.split(' ')[0];
+      document.getElementById('seytuDoneTitle').textContent = seytuT('seytu.doneTitle', { name: first });
+      document.getElementById('seytuWaBtn').href = 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(seytuT('seytu.waMsg', { name: name }));
+      document.getElementById('seytuStepForm').style.display = 'none';
+      document.getElementById('seytuStepDone').style.display = '';
+    })
+    .catch(function(){ err.textContent = seytuT('seytu.errServer'); btn.disabled = false; });
+}
+
 function openAboutModal(){
   renderAboutModal();
   document.getElementById('aboutModalOverlay').classList.add('is-open');
@@ -7538,7 +7707,12 @@ function sendToBackend(provider, credential){
       saveSessionLocal();
       closeAuthModal();
       alert(DYN[currentLang].registerOk(u.name ? u.name : ''));
-      if (CURRENT_CUSTOMER.id && !CURRENT_CUSTOMER.profileComplete){
+      var needProfile = CURRENT_CUSTOMER.id && !CURRENT_CUSTOMER.profileComplete;
+      var seytuBox = document.getElementById('authSeytuOptIn');
+      if (CURRENT_CUSTOMER.id && seytuBox && seytuBox.checked){
+        seytuBox.checked = false;
+        openSeytuModal(u, needProfile); // Fix 263: primero la solicitud SEYTU, luego el perfil
+      } else if (needProfile){
         openProfileModal();
       }
       // Login social exitoso: si habia carrito de invitado en localStorage,
