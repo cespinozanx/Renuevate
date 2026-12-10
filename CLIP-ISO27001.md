@@ -17,11 +17,16 @@ El webhook de Clip no documenta firma. Por eso el payload **nunca** se usa como 
 
 | Variable | Valor | Nota |
 |---|---|---|
-| `CLIP_API_KEY` | API Key de la cuenta Clip | Marcar como **Sensitive**. Nunca en repo/chat/navegador |
-| `CLIP_SECRET_KEY` | Secret Key de la cuenta Clip | Ídem |
+| `CLIP_ENV` | `test` o `prod` | Fix 251: llave de ambiente. Sin valor = `test` (nunca cobra real por omisión) |
+| `CLIP_TEST_API_KEY` | API Key de **prueba** | **Sensitive**. Nunca en repo/chat/navegador |
+| `CLIP_TEST_SECRET_KEY` | Secret Key de **prueba** | Ídem |
+| `CLIP_PROD_API_KEY` | API Key **productiva** | Ídem |
+| `CLIP_PROD_SECRET_KEY` | Secret Key **productiva** | Ídem |
 | `SITE_URL` | `https://renuevatehoy.vercel.app` | Base de `redirection_url` y `webhook_url` |
 | `PAYMENT_PROVIDER` | `clip` (default) o `mercadopago` | Rollback |
 | `MIN_UNIT_PRICE_MXN` | opcional, default `20` | Bloquea cobros si un precio queda bajo el piso (incidente VIGOR-03 a $1) |
+
+Cada `checkout_sessions` guarda `clip_env` y cada orden `payment_env` (`test`/`prod`); una sesión se concilia siempre con las llaves de su propio ambiente. Las órdenes `test` no suman lealtad y se excluyen de la conciliación contable.
 
 ## 3. Puesta en marcha (orden)
 

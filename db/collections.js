@@ -304,6 +304,7 @@ const VALIDATORS = {
       properties: {
         customer_id: { bsonType: 'objectId' },
         provider: { enum: ['clip'] },
+        clip_env: { enum: ['test', 'prod'] }, // Fix 251
         status: { enum: ['created', 'link_created', 'completed', 'failed', 'expired', 'amount_mismatch'] },
         items: {
           bsonType: 'array',

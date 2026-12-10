@@ -311,7 +311,13 @@ async function handleWebhook(req, res) {
 //      de forma idempotente (indice unico orders.clip_payment_request_id).
 //
 // Variables de entorno (SOLO en Vercel, nunca en el repo ni en el navegador):
-//   CLIP_API_KEY / CLIP_SECRET_KEY   credenciales de la cuenta Clip (Basic auth)
+//   CLIP_ENV                         Fix 251: 'test' o 'prod' (llave de ambiente). Sin valor = 'test'
+//                                    (nunca se cobra dinero real por omision).
+//   CLIP_TEST_API_KEY / CLIP_TEST_SECRET_KEY   credenciales de PRUEBA de Clip
+//   CLIP_PROD_API_KEY / CLIP_PROD_SECRET_KEY   credenciales PRODUCTIVAS de Clip
+//   (No hay respaldo cruzado: si CLIP_ENV=test y faltan las de prueba, NO se usan las
+//   productivas. Cada sesion guarda su ambiente y se concilia con las llaves de ese
+//   mismo ambiente aunque despues se cambie CLIP_ENV.)
 //   SITE_URL                         base para redirection_url y webhook_url
 //   PAYMENT_PROVIDER                 'clip' (default) | 'mercadopago' (rollback sin redeploy)
 //   MIN_UNIT_PRICE_MXN               piso de precio por linea (default 20); rechaza el cobro si
@@ -341,17 +347,24 @@ function round2(n) {
   return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 }
 
-function clipAuthHeader() {
-  const key = process.env.CLIP_API_KEY;
-  const secret = process.env.CLIP_SECRET_KEY;
+// Fix 251: ambiente de Clip por variable CLIP_ENV ('test' | 'prod').
+function clipEnv() {
+  const v = String(process.env.CLIP_ENV || 'test').trim().toLowerCase();
+  return v === 'prod' || v === 'production' || v === 'produccion' ? 'prod' : 'test';
+}
+
+function clipAuthHeader(env) {
+  const e = env === 'prod' ? 'PROD' : (env === 'test' ? 'TEST' : (clipEnv() === 'prod' ? 'PROD' : 'TEST'));
+  const key = process.env[`CLIP_${e}_API_KEY`];
+  const secret = process.env[`CLIP_${e}_SECRET_KEY`];
   if (!key || !secret) return null;
   return 'Basic ' + Buffer.from(`${key}:${secret}`).toString('base64');
 }
 
 // Unico punto de salida hacia Clip: solo https://api.payclip.com, con timeout y
 // sin seguir redirecciones. Nunca se registran headers ni credenciales.
-async function clipRequest(path, method, bodyObj) {
-  const auth = clipAuthHeader();
+async function clipRequest(path, method, bodyObj, env) {
+  const auth = clipAuthHeader(env || clipEnv());
   if (!auth) { const e = new Error('CLIP_NOT_CONFIGURED'); e.code = 'CLIP_NOT_CONFIGURED'; throw e; }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), CLIP_TIMEOUT_MS);
@@ -423,10 +436,11 @@ function clipDescription(lines) {
 
 async function handleCreateClipLink(req, res) {
   try {
-    if (!clipAuthHeader()) {
+    const env = clipEnv();
+    if (!clipAuthHeader(env)) {
       res.status(501).json({
         error: 'NOT_CONFIGURED',
-        message: 'Clip todavia no esta configurado en este sitio (faltan CLIP_API_KEY / CLIP_SECRET_KEY). Ver CLIP-ISO27001.md.',
+        message: `Clip todavia no esta configurado para el ambiente ${env} (faltan CLIP_${env.toUpperCase()}_API_KEY / CLIP_${env.toUpperCase()}_SECRET_KEY). Ver CLIP-ISO27001.md.`,
       });
       return;
     }
@@ -454,6 +468,7 @@ async function handleCreateClipLink(req, res) {
     const ins = await sessions.insertOne({
       customer_id: custId,
       provider: 'clip',
+      clip_env: env,
       status: 'created',
       items: lines,
       total,
@@ -482,7 +497,7 @@ async function handleCreateClipLink(req, res) {
     let resp;
     let data;
     try {
-      resp = await clipRequest('/v2/checkout', 'POST', body);
+      resp = await clipRequest('/v2/checkout', 'POST', body, env);
       data = await resp.json().catch(() => ({}));
     } catch (e) {
       await sessions.updateOne({ _id: ins.insertedId }, { $set: { status: 'failed', failure: 'CLIP_UNREACHABLE', updated_at: new Date() } });
@@ -503,7 +518,7 @@ async function handleCreateClipLink(req, res) {
       { $set: { status: 'link_created', clip_payment_request_id: String(data.payment_request_id), updated_at: new Date() } }
     );
 
-    res.status(200).json({ ok: true, provider: 'clip', redirect_url: data.payment_request_url, reference: ref });
+    res.status(200).json({ ok: true, provider: 'clip', env, redirect_url: data.payment_request_url, reference: ref });
   } catch (err) {
     console.error('checkout.js (clip) error:', err && err.message);
     res.status(500).json({ error: 'Error interno del servidor.' });
@@ -522,7 +537,7 @@ async function settleClipSession(db, session) {
   const sessions = db.collection('checkout_sessions');
   let pay;
   try {
-    const resp = await clipRequest(`/v2/checkout/${encodeURIComponent(session.clip_payment_request_id)}`, 'GET');
+    const resp = await clipRequest(`/v2/checkout/${encodeURIComponent(session.clip_payment_request_id)}`, 'GET', null, session.clip_env || 'prod');
     pay = await resp.json().catch(() => null);
     if (!resp.ok || !pay) {
       console.error('checkout.js (clip) - no se pudo leer el estado del pago:', { http: resp.status, session: String(session._id) });
@@ -575,6 +590,7 @@ async function settleClipSession(db, session) {
     currency: session.currency,
     status: 'confirmed',
     payment_provider: 'clip',
+    payment_env: session.clip_env || 'prod',
     clip_payment_request_id: session.clip_payment_request_id,
     clip_receipt_no: pay.receipt_no ? String(pay.receipt_no) : null,
     checkout_session_id: session._id,
@@ -600,7 +616,8 @@ async function settleClipSession(db, session) {
 
   // La orden ya existe: lo que sigue no debe tumbar la respuesta si algo falla, pero se registra.
   try {
-    await recordPurchaseForLoyalty(db, { customerId: session.customer_id, order, now });
+    // Fix 251: las compras de prueba no suman lealtad.
+    if (order.payment_env !== 'test') await recordPurchaseForLoyalty(db, { customerId: session.customer_id, order, now });
   } catch (e) {
     console.error('checkout.js (clip) - orden creada pero fallo el motor de lealtad:', e && e.message, { order: String(orderId) });
   }
@@ -619,7 +636,7 @@ async function settleClipSession(db, session) {
 // sesiones (ids desconocidos se ignoran sin tocar Clip) y el estado se verifica con la API.
 async function handleClipWebhook(req, res) {
   try {
-    if (!clipAuthHeader()) { res.status(200).json({ ok: true, skipped: 'NOT_CONFIGURED' }); return; }
+    if (!clipAuthHeader('test') && !clipAuthHeader('prod')) { res.status(200).json({ ok: true, skipped: 'NOT_CONFIGURED' }); return; }
     const db = await getDb();
     if (!(await checkRateLimit(req, res, db, { scope: 'clip-webhook', limit: 120, windowSec: 60 }))) return;
 
