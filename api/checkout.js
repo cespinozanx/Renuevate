@@ -73,6 +73,7 @@ module.exports = async (req, res) => {
   if (action === 'webhook') { return handleWebhook(req, res); }          // Mercado Pago
   if (action === 'clip-webhook') { return handleClipWebhook(req, res); }  // Clip
   if (action === 'confirm') { return handleClipConfirm(req, res); }       // Clip: regreso del cliente
+  if (action === 'clip-ping') { return handleClipPing(req, res); }        // Fix 262: diagnostico de llaves (solo modo prueba)
 
   if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
   // Fix 199: Clip es la pasarela activa; PAYMENT_PROVIDER=mercadopago hace rollback sin redeploy de codigo.
@@ -464,6 +465,45 @@ async function buildClipCartLines(db, custId) {
 function clipDescription(lines) {
   const text = lines.map((l) => `${l.name} x${l.qty}`).join(', ');
   return text.length > 250 ? text.slice(0, 247) + '...' : text;
+}
+
+// Fix 262: diagnostico de credenciales de Clip SIN exponer secretos. Solo responde
+// con CLIP_ENV=test. Consulta un checkout inexistente con 3 formas de autenticacion:
+// 401/403 = Clip rechaza las llaves; 404/400 = Clip acepto las llaves (el id no existe).
+async function handleClipPing(req, res) {
+  if (clipEnv() !== 'test') { res.status(404).json({ error: 'Not found' }); return; }
+  try {
+    const db = await getDb();
+    if (!(await checkRateLimit(req, res, db, { scope: 'clip-ping', limit: 6, windowSec: 60 }))) return;
+  } catch (e) { /* sin DB igual se puede diagnosticar */ }
+  const c = clipCreds('test');
+  const vars = {
+    CLIP_ENV: process.env.CLIP_ENV ? String(process.env.CLIP_ENV).trim() : '(vacia)',
+    CLIP_TEST_API_KEY: c.key ? `${c.key.length} car., ${c.key.startsWith('test_') ? 'con' : 'SIN'} prefijo test_` : 'VACIA',
+    CLIP_TEST_SECRET_KEY: c.secret ? `${c.secret.length} car., ${c.secret.startsWith('test_') ? 'con' : 'sin'} prefijo test_` : 'VACIA',
+    limpieza: (c.rawKey !== c.key || c.rawSecret !== c.secret) ? 'traian espacios/comillas' : 'ok',
+  };
+  const schemes = [
+    ['Basic base64(api_key:secret)', c.key && c.secret ? 'Basic ' + Buffer.from(`${c.key}:${c.secret}`).toString('base64') : null],
+    ['Basic base64(secret:api_key) [invertidas]', c.key && c.secret ? 'Basic ' + Buffer.from(`${c.secret}:${c.key}`).toString('base64') : null],
+    ['Bearer api_key', c.key ? 'Bearer ' + c.key : null],
+  ];
+  const results = [];
+  for (const [name, auth] of schemes) {
+    if (!auth) { results.push({ scheme: name, http: 'sin llaves' }); continue; }
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(clipApiBase('test') + '/v2/checkout/00000000-0000-0000-0000-000000000000', {
+        method: 'GET', headers: { Authorization: auth, Accept: 'application/json' }, signal: ctrl.signal, redirect: 'error',
+      });
+      const j = await r.json().catch(() => ({}));
+      results.push({ scheme: name, http: r.status, clip: String((j && (j.message || j.error || j.error_code)) || '').slice(0, 100), llaves_aceptadas: r.status !== 401 && r.status !== 403 });
+    } catch (e) {
+      results.push({ scheme: name, http: 'error de red: ' + (e && e.name) });
+    } finally { clearTimeout(t); }
+  }
+  res.status(200).json({ ok: true, base: clipApiBase('test'), vars, results });
 }
 
 async function handleCreateClipLink(req, res) {
