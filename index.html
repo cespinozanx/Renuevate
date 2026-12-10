@@ -745,6 +745,44 @@ body.viewing-product-page .home-only{display:none;}
 .cart-items{flex:1 0 auto; overflow:visible; min-height:90px;}
 .cart-bag-upsell{flex:0 0 auto;}
 .cart-head{position:sticky; top:0; background:#fff; z-index:2;}
+/* ===== Fix 260: carrito con estilo marketplace (fotos, envio gratis, CTA de marca) ===== */
+.cart-panel{background:#FBFAF8;}
+.cart-head{background:#fff;}
+.cart-head-count{display:inline-flex; align-items:center; justify-content:center; min-width:22px; height:22px; padding:0 7px; border-radius:999px; background:#6B3FA0; color:#fff; font:700 12px 'Manrope',sans-serif; margin-left:4px;}
+.cart-items{padding:14px 18px;}
+.cl2-ship{background:#fff; border:1px solid #E7E1F0; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12.5px; color:#3D2A57;}
+.cl2-ship.ok{display:flex; align-items:center; gap:8px; background:#EAF6EE; border-color:#CDE9D6; color:#1E6B3A; font-weight:700;}
+.cl2-ship-txt{display:flex; align-items:center; gap:8px;}
+.cl2-ship svg{flex:none; color:#6B3FA0;} .cl2-ship.ok svg{color:#1E6B3A;}
+.cl2-bar{height:7px; border-radius:99px; background:#EFEAF5; margin-top:8px; overflow:hidden;}
+.cl2-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#C6A86B,#6B3FA0); transition:width .4s ease;}
+.cart-line.cl2{background:#fff; border:1px solid #ECE8E2; border-radius:12px; padding:12px; margin-bottom:10px; gap:12px; align-items:flex-start; box-shadow:0 2px 8px rgba(40,24,70,.04);}
+.cl2-img{width:76px; height:76px; flex:none; border-radius:10px; background:#F3EFE9; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+.cl2-img img{width:100%; height:100%; object-fit:cover;}
+.cl2-img span{font:600 24px 'Playfair Display',serif; color:#6B3FA0;}
+.cl2-top{display:flex; justify-content:space-between; gap:10px; align-items:flex-start;}
+.cl2-top b{font-size:13.5px; line-height:1.3; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+.cl2-top strong{font-size:14px; white-space:nowrap; color:#1E1E1E;}
+.cart-line-body .cl2-stock{display:block; font-size:11.5px; color:#1E6B3A; font-weight:600; margin:3px 0 2px;}
+.cart-line-body .cl2-unit{display:block; font-size:11.5px; color:var(--grey);}
+.cl2-row{display:flex; align-items:center; gap:12px; margin-top:8px; flex-wrap:wrap;}
+.cl2-qty{border:1.5px solid #C6A86B; border-radius:999px; padding:2px; gap:2px; background:#fff;}
+.cl2-qty button{width:28px; height:26px; border:0; border-radius:999px; background:transparent; display:inline-flex; align-items:center; justify-content:center; font-size:16px; color:#1E1E1E;}
+.cl2-qty button:hover{background:#F6F0E4;}
+.cl2-qty span{min-width:22px; text-align:center; font-weight:700; font-size:13px;}
+.cl2-row .cart-line-save, .cl2-row .cart-line-remove{font-size:12px; margin:0;}
+.cl2-row .cart-line-remove{color:#B3261E;}
+.cl2-empty{display:flex; flex-direction:column; align-items:center; gap:10px; padding:56px 10px;}
+.cl2-empty p{margin:0; font-size:15px; font-weight:600; color:#1E1E1E;}
+.cl2-empty button{background:#6B3FA0; color:#fff; border:0; border-radius:999px; padding:10px 24px; font-weight:700; cursor:pointer;}
+#cartCheckoutBtn:not(:disabled){background:#6B3FA0; border-color:#6B3FA0; color:#fff; border-radius:999px; box-shadow:0 6px 16px rgba(107,63,160,.28);}
+#cartCheckoutBtn:not(:disabled):hover{background:#58318A;}
+#cartCheckoutBtn:disabled{border-radius:999px;}
+.cart-checkout-note{justify-content:center; gap:20px; flex-wrap:wrap;}
+#cartCheckoutNote[style*="block"]{display:flex !important;}
+.cart-checkout-note span{display:inline-flex; align-items:center; gap:5px;}
+.cart-checkout-note svg{color:#6B3FA0;}
+.cart-subtotal span:last-child{font-size:17px;}
 .cart-empty-all{display:block; margin:6px 0 4px auto; background:none; border:0; padding:4px 0; color:#B3261E; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; font-family:inherit;}
 .cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
@@ -4725,6 +4763,16 @@ function removeCartItem(sku, shade){
     .then(function(data){ if (data && data.ok) renderCartPanel(data.cart); });
 }
 
+/* Fix 260: textos e iconos del carrito renovado */
+var CART_TXT = {
+  es: { stock: 'Disponible · Llega en 4 días hábiles', each: 'c/u', later: 'Guardar', empty: 'Tu carrito está vacío', shop: 'Ver productos', freeOk: '¡Tu pedido tiene envío GRATIS!', freeLeft: 'Te faltan {x} para envío GRATIS', items: function(n){ return n === 1 ? '1 producto' : n + ' productos'; }, secure: 'Pago seguro con Clip', ship: 'Envío a todo México' },
+  en: { stock: 'In stock · Arrives in 4 business days', each: 'each', later: 'Save', empty: 'Your cart is empty', shop: 'Shop products', freeOk: 'Your order ships FREE!', freeLeft: '{x} away from FREE shipping', items: function(n){ return n === 1 ? '1 item' : n + ' items'; }, secure: 'Secure payment with Clip', ship: 'Ships across Mexico' },
+  fr: { stock: 'En stock · Livré en 4 jours ouvrés', each: "l'unité", later: 'Garder', empty: 'Votre panier est vide', shop: 'Voir les produits', freeOk: 'Livraison GRATUITE !', freeLeft: 'Plus que {x} pour la livraison GRATUITE', items: function(n){ return n === 1 ? '1 article' : n + ' articles'; }, secure: 'Paiement sécurisé avec Clip', ship: 'Livraison dans tout le Mexique' }
+};
+var CART_TRASH_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>';
+var CART_TRUCK_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 4h14v11H1zM15 8h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+var CART_LOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+var CART_BAG_SVG = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#6B3FA0" stroke-width="1.4"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>';
 function renderCartPanel(cart){
   var itemsEl = document.getElementById('cartItems');
   var badge = document.getElementById('cartBadge');
@@ -4736,10 +4784,24 @@ function renderCartPanel(cart){
   if (totalQty > 0){ badge.style.display = 'flex'; badge.textContent = totalQty; }
   else { badge.style.display = 'none'; }
 
+  var CTX = CART_TXT[currentLang] || CART_TXT.es;
+  var headCount = document.getElementById('cartHeadCount');
+  if (!headCount){
+    var h3 = document.querySelector('#cartPanel .cart-head h3');
+    if (h3){ headCount = document.createElement('span'); headCount.id = 'cartHeadCount'; headCount.className = 'cart-head-count'; h3.appendChild(headCount); }
+  }
+  if (headCount){ headCount.textContent = totalQty ? String(totalQty) : ''; headCount.style.display = totalQty ? 'inline-flex' : 'none'; }
   if (!items.length && !savedItems.length){
-    itemsEl.innerHTML = '<div class="cart-empty">' + DYN[currentLang].cartEmpty() + '</div>';
+    itemsEl.innerHTML = '<div class="cart-empty cl2-empty">' + CART_BAG_SVG + '<p>' + CTX.empty + '</p><button type="button" onclick="closeCart(); openBeautyCatalog();">' + CTX.shop + '</button></div>';
   } else {
     var html = '';
+    if (items.length){
+      var sub = Number(cart.subtotal || 0), FREE = 1800;
+      var pct = Math.max(4, Math.min(100, Math.round(sub / FREE * 100)));
+      html += sub >= FREE
+        ? '<div class="cl2-ship ok">' + CART_TRUCK_SVG + '<span>' + CTX.freeOk + '</span></div>'
+        : '<div class="cl2-ship"><div class="cl2-ship-txt">' + CART_TRUCK_SVG + '<span>' + CTX.freeLeft.replace('{x}', '<b>' + formatMXN(FREE - sub).replace(' MXN','') + '</b>') + '</span></div><div class="cl2-bar"><i style="width:' + pct + '%"></i></div></div>';
+    }
     if (!items.length){
       html += '<div class="cart-empty">' + DYN[currentLang].cartEmpty() + '</div>';
     }
@@ -4759,11 +4821,26 @@ function renderCartPanel(cart){
         continue;
       }
       var name = it.name ? (it.name[currentLang] || it.name.es) : it.sku;
-      html += '<div class="cart-line"><div class="cart-line-body"><b>' + name + '</b>' + shadeLine + '<span>' + formatMXN(it.unit_price) + ' c/u</span>' +
-        '<div class="cart-qty"><button onclick="changeCartQty(\'' + it.sku + '\', ' + (it.qty-1) + ', ' + shadeArg + ')">-</button><span>' + it.qty + '</span><button onclick="changeCartQty(\'' + it.sku + '\', ' + (it.qty+1) + ', ' + shadeArg + ')">+</button></div>' +
-        '<div class="cart-line-actions"><button class="cart-line-save" onclick="saveForLater(\'' + it.sku + '\', ' + shadeArg + ')">' + DYN[currentLang].saveForLater() + '</button>' +
-        '<button class="cart-line-remove" onclick="removeCartItem(\'' + it.sku + '\', ' + shadeArg + ')">' + DYN[currentLang].removeItem() + '</button></div>' +
-        '</div><div><b>' + formatMXN(it.line_total) + '</b></div></div>';
+      // Fix 260: linea estilo marketplace -- foto, disponibilidad/entrega, stepper
+      // en pastilla (con bote de basura cuando queda 1) y total de la linea.
+      var cm = (typeof findProductForChat === 'function') ? findProductForChat(it.sku) : null;
+      var pimg = cm && cm.p ? (cm.p.thumb || cm.p.img) : '';
+      var CT = CART_TXT[currentLang] || CART_TXT.es;
+      var minusBtn = it.qty > 1
+        ? '<button aria-label="-1" onclick="changeCartQty(\'' + it.sku + '\', ' + (it.qty-1) + ', ' + shadeArg + ')">&minus;</button>'
+        : '<button aria-label="' + DYN[currentLang].removeItem() + '" title="' + DYN[currentLang].removeItem() + '" onclick="removeCartItem(\'' + it.sku + '\', ' + shadeArg + ')">' + CART_TRASH_SVG + '</button>';
+      html += '<div class="cart-line cl2">' +
+        '<div class="cl2-img">' + (pimg ? '<img src="' + pimg + '" alt="" loading="lazy">' : '<span>' + name.charAt(0) + '</span>') + '</div>' +
+        '<div class="cart-line-body">' +
+          '<div class="cl2-top"><b>' + name + '</b><strong>' + formatMXN(it.line_total) + '</strong></div>' + shadeLine +
+          '<span class="cl2-stock">' + CT.stock + '</span>' +
+          (it.qty > 1 ? '<span class="cl2-unit">' + formatMXN(it.unit_price) + ' ' + CT.each + '</span>' : '') +
+          '<div class="cl2-row"><div class="cart-qty cl2-qty">' + minusBtn + '<span>' + it.qty + '</span>' +
+            '<button aria-label="+1" onclick="changeCartQty(\'' + it.sku + '\', ' + (it.qty+1) + ', ' + shadeArg + ')">+</button></div>' +
+            '<button class="cart-line-save" onclick="saveForLater(\'' + it.sku + '\', ' + shadeArg + ')">' + CT.later + '</button>' +
+            '<button class="cart-line-remove" onclick="removeCartItem(\'' + it.sku + '\', ' + shadeArg + ')">' + DYN[currentLang].removeItem() + '</button>' +
+          '</div>' +
+        '</div></div>';
     }
 
     if (savedItems.length){
@@ -4794,6 +4871,11 @@ function renderCartPanel(cart){
     itemsEl.innerHTML = html;
   }
   subtotalEl.textContent = formatMXN(cart.subtotal || 0);
+  var subLbl = document.querySelector('#cartPanel .cart-subtotal span:first-child');
+  if (subLbl){ subLbl.textContent = (DYN[currentLang].subtotalLabel ? DYN[currentLang].subtotalLabel() : 'Subtotal') + (totalQty ? ' (' + CTX.items(totalQty) + ')' : ''); }
+  var note = document.getElementById('cartCheckoutNote');
+  if (note && !note.dataset.cl2){ note.dataset.cl2 = '1'; note.removeAttribute('data-i18n'); }
+  if (note){ note.innerHTML = '<span>' + CART_LOCK_SVG + CTX.secure + '</span><span>' + CART_TRUCK_SVG + CTX.ship + '</span>'; }
   // Fix 99 (Carlos: "en el carrito si no tengo productos no deberia tener
   // el boton proceder al pago"): antes el boton y la nota de pago seguro
   // se mostraban siempre, aunque el carrito estuviera vacio (subtotal $0).
