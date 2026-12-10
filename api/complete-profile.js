@@ -403,7 +403,7 @@ async function handleOmnilifeFamily(req, res, body) {
     const existing = await leads.findOne({ phone }, { projection: { token: 1, whatsapp: 1 } });
     const token = existing && existing.token ? existing.token : crypto.randomBytes(18).toString('base64url');
     // Fix 263: solicitud de inscripcion SEYTU atendida por Renuevate (sin enlaces externos).
-    const link = siteUrl();
+    const link = 'https://portal.omnilife.com/registro?distributor_code=4868161BAA'; // Fix 267: link que se le entrega al cliente
     const state = typeof body.state === 'string' ? body.state.replace(/[^A-Za-zÀ-ÿñÑ .-]/g, '').trim().slice(0, 40) : null;
     const channel = body.channel === 'login' ? 'login' : 'web';
 

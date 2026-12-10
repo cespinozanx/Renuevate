@@ -804,6 +804,9 @@ body.viewing-product-page .home-only{display:none;}
 .eyebrow-seytu{display:block; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:#6B3FA0; font-weight:700; margin-bottom:6px;}
 .seytu-offer{display:inline-block; background:#F1EAFB; color:#5A2F8F; font-weight:800; font-size:12px; border-radius:999px; padding:5px 12px; margin:2px 0 10px;}
 .seytu-phone{display:flex; gap:8px;} .seytu-phone select{flex:0 0 112px;} .seytu-phone input{flex:1; min-width:0;}
+.seytu-link-box{display:flex; gap:8px; margin:4px 0 16px;}
+.seytu-link-box input{flex:1; min-width:0; font-size:12.5px; padding:10px; border:1px solid var(--line); border-radius:4px; background:var(--cream);}
+.seytu-link-box button{border:1px solid #6B3FA0; color:#6B3FA0; background:#fff; border-radius:4px; padding:0 14px; font-weight:700; font-size:12px; cursor:pointer;}
 .seytu-note{font-size:11.5px; color:var(--grey); line-height:1.5; margin:8px 0 4px;}
 .seytu-btn{background:#6B3FA0 !important; color:#fff !important;} .seytu-btn:disabled{opacity:.45; cursor:not-allowed;}
 .seytu-modal input[type="email"], .seytu-modal select{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:2px; font-size:14.5px; font-family:inherit;}
@@ -2027,9 +2030,15 @@ var AZURA_CONFIG = {
     <div id="seytuStepDone" style="display:none;">
       <span class="eyebrow-seytu" data-i18n="seytu.eyebrow">Inscripción SEYTÚ</span>
       <h3 id="seytuDoneTitle"></h3>
-      <p class="pm-subtitle" data-i18n="seytu.doneText">Recibimos tu solicitud. Una asesora te escribe por WhatsApp en horario hábil para completar tu inscripción. Si quieres avanzar ya, escríbenos:</p>
+      <p class="pm-subtitle" data-i18n="seytu.doneText">Recibimos tu solicitud. Este es tu link de inscripción con nuestro código de empresaria: cópialo y complétalo cuando quieras.</p>
+      <!-- Fix 267: link de inscripcion SEYTU (opcion A de Carlos) para copiar -->
+      <div class="seytu-link-box">
+        <input type="text" id="seytuLink" readonly onclick="this.select()" aria-label="Link de inscripción">
+        <button type="button" id="seytuCopyBtn" onclick="copySeytuLink()" data-i18n="seytu.copy">Copiar</button>
+      </div>
       <div class="pm-actions" style="flex-direction:column;">
-        <a class="btn btn-dark seytu-btn" id="seytuWaBtn" target="_blank" rel="noopener" data-i18n="seytu.wa">Escribir por WhatsApp</a>
+        <a class="btn btn-dark seytu-btn" id="seytuOpenBtn" target="_blank" rel="noopener" data-i18n="seytu.open">Abrir mi inscripción</a>
+        <a class="btn btn-outline" id="seytuWaBtn" target="_blank" rel="noopener" data-i18n="seytu.wa">¿Dudas? Escríbenos por WhatsApp</a>
         <button type="button" class="btn btn-outline" onclick="closeSeytuModal()" data-i18n="seytu.continue">Seguir comprando</button>
       </div>
     </div>
@@ -3082,8 +3091,8 @@ var I18N = {
     "seytu.name":"Nombre completo", "seytu.email":"Correo electrónico", "seytu.phone":"Celular (WhatsApp)", "seytu.state":"Estado donde vives",
     "seytu.consent":'Acepto el <a onclick="openPrivacyModal()">Aviso de privacidad</a> y que me contacten por WhatsApp.',
     "seytu.note":"La inscripción incluye un kit de inicio (desde $690 MXN). Tus precios de empresaria aplican en tus siguientes compras.",
-    "seytu.submit":"Enviar solicitud", "seytu.later":"Ahora no", "seytu.wa":"Escribir por WhatsApp", "seytu.continue":"Seguir comprando",
-    "seytu.doneTitle":"¡Gracias, {name}!", "seytu.doneText":"Recibimos tu solicitud. Una asesora te escribe por WhatsApp en horario hábil para completar tu inscripción. Si quieres avanzar ya, escríbenos:",
+    "seytu.submit":"Enviar solicitud", "seytu.copy":"Copiar", "seytu.copied":"Copiado", "seytu.open":"Abrir mi inscripción", "seytu.later":"Ahora no", "seytu.wa":"¿Dudas? Escríbenos por WhatsApp", "seytu.continue":"Seguir comprando",
+    "seytu.doneTitle":"¡Gracias, {name}!", "seytu.doneText":"Recibimos tu solicitud. Este es tu link de inscripción con nuestro código de empresaria: cópialo y complétalo cuando quieras.",
     "seytu.waMsg":"Hola, soy {name}. Quiero inscribirme a SEYTÚ para comprar con descuento.",
     "seytu.errName":"Escribe tu nombre completo (nombre y apellido).", "seytu.errEmail":"Revisa tu correo electrónico.", "seytu.errPhone":"Revisa tu celular: solo números, sin código de país.", "seytu.errState":"Escribe tu estado.", "seytu.errServer":"No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos por WhatsApp.",
     "heroCats.title":"Cuida tu<br>belleza", "heroCats.cta":"Ir a productos", "heroCats.piel":"Cuidado de la piel", "heroCats.maquillaje":"Maquillaje", "heroCats.capilar":"Capilar", "heroCats.tsystem":"T System",
@@ -3220,8 +3229,8 @@ var I18N = {
     "seytu.name":"Full name", "seytu.email":"Email", "seytu.phone":"Mobile (WhatsApp)", "seytu.state":"State you live in",
     "seytu.consent":'I accept the <a onclick="openPrivacyModal()">Privacy notice</a> and to be contacted on WhatsApp.',
     "seytu.note":"Membership includes a starter kit (from $690 MXN). Member prices apply to your following orders.",
-    "seytu.submit":"Send request", "seytu.later":"Not now", "seytu.wa":"Message us on WhatsApp", "seytu.continue":"Keep shopping",
-    "seytu.doneTitle":"Thank you, {name}!", "seytu.doneText":"We received your request. An advisor will message you on WhatsApp during business hours. Want to move faster? Message us:",
+    "seytu.submit":"Send request", "seytu.copy":"Copy", "seytu.copied":"Copied", "seytu.open":"Open my sign-up", "seytu.later":"Not now", "seytu.wa":"Questions? Message us on WhatsApp", "seytu.continue":"Keep shopping",
+    "seytu.doneTitle":"Thank you, {name}!", "seytu.doneText":"We received your request. This is your sign-up link with our member code: copy it and complete it whenever you like.",
     "seytu.waMsg":"Hi, I'm {name}. I want to join SEYTÚ to shop with a discount.",
     "seytu.errName":"Enter your full name (first and last name).", "seytu.errEmail":"Check your email.", "seytu.errPhone":"Check your mobile: digits only, no country code.", "seytu.errState":"Enter your state.", "seytu.errServer":"We couldn't send your request. Try again or message us on WhatsApp.",
     "heroCats.title":"Care for your<br>beauty", "heroCats.cta":"Shop products", "heroCats.piel":"Skin care", "heroCats.maquillaje":"Makeup", "heroCats.capilar":"Hair care", "heroCats.tsystem":"T System",
@@ -3358,8 +3367,8 @@ var I18N = {
     "seytu.name":"Nom complet", "seytu.email":"E-mail", "seytu.phone":"Mobile (WhatsApp)", "seytu.state":"État de résidence",
     "seytu.consent":'J\'accepte l\'<a onclick="openPrivacyModal()">Avis de confidentialité</a> et d\'être contactée sur WhatsApp.',
     "seytu.note":"L'inscription comprend un kit de démarrage (dès 690 MXN). Les prix membres s'appliquent aux commandes suivantes.",
-    "seytu.submit":"Envoyer la demande", "seytu.later":"Plus tard", "seytu.wa":"Écrire sur WhatsApp", "seytu.continue":"Continuer mes achats",
-    "seytu.doneTitle":"Merci, {name} !", "seytu.doneText":"Demande reçue. Une conseillère vous écrit sur WhatsApp aux heures ouvrées. Pour aller plus vite, écrivez-nous :",
+    "seytu.submit":"Envoyer la demande", "seytu.copy":"Copier", "seytu.copied":"Copié", "seytu.open":"Ouvrir mon inscription", "seytu.later":"Plus tard", "seytu.wa":"Des questions ? Écrivez-nous sur WhatsApp", "seytu.continue":"Continuer mes achats",
+    "seytu.doneTitle":"Merci, {name} !", "seytu.doneText":"Demande reçue. Voici votre lien d'inscription avec notre code : copiez-le et complétez-le quand vous voulez.",
     "seytu.waMsg":"Bonjour, je suis {name}. Je souhaite m'inscrire à SEYTÚ pour acheter avec remise.",
     "seytu.errName":"Saisissez votre nom complet.", "seytu.errEmail":"Vérifiez votre e-mail.", "seytu.errPhone":"Vérifiez votre mobile : chiffres uniquement.", "seytu.errState":"Indiquez votre état.", "seytu.errServer":"Envoi impossible. Réessayez ou écrivez-nous sur WhatsApp.",
     "heroCats.title":"Prenez soin de<br>votre beauté", "heroCats.cta":"Voir les produits", "heroCats.piel":"Soins de la peau", "heroCats.maquillaje":"Maquillage", "heroCats.capilar":"Soins capillaires", "heroCats.tsystem":"T System",
@@ -5324,6 +5333,13 @@ function renderAboutModal(){
 }
 /* ===================== Fix 263: inscripcion SEYTU desde el login ===================== */
 var SEYTU_THEN_PROFILE = false;
+var SEYTU_JOIN_URL = 'https://portal.omnilife.com/registro?distributor_code=4868161BAA'; // Fix 267
+function copySeytuLink(){
+  var i = document.getElementById('seytuLink'), b = document.getElementById('seytuCopyBtn');
+  var done = function(){ b.textContent = seytuT('seytu.copied'); };
+  var fb = function(){ i.select(); try { document.execCommand('copy'); } catch (e) {} done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(i.value).then(done, fb); else fb();
+}
 function seytuT(k, v){ var d = I18N[currentLang] || I18N.es; var t = d[k] !== undefined ? d[k] : (I18N.es[k] || ''); if (v) for (var x in v) t = t.split('{' + x + '}').join(v[x]); return t; }
 function openSeytuModal(u, thenProfile){
   SEYTU_THEN_PROFILE = !!thenProfile;
@@ -5366,6 +5382,9 @@ function submitSeytuForm(ev){
       var first = name.split(' ')[0];
       document.getElementById('seytuDoneTitle').textContent = seytuT('seytu.doneTitle', { name: first });
       document.getElementById('seytuWaBtn').href = 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(seytuT('seytu.waMsg', { name: name }));
+      document.getElementById('seytuLink').value = SEYTU_JOIN_URL;
+      document.getElementById('seytuOpenBtn').href = SEYTU_JOIN_URL;
+      document.getElementById('seytuCopyBtn').textContent = seytuT('seytu.copy');
       document.getElementById('seytuStepForm').style.display = 'none';
       document.getElementById('seytuStepDone').style.display = '';
     })
