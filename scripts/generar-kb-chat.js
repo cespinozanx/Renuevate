@@ -79,6 +79,6 @@ ${productIndex.join('\n')}
 ${lines.join('\n')}
 `;
 
-const out = `// lib/chatKnowledge.js -- GENERADO por scripts/generar-kb-chat.js. No editar a mano.\nmodule.exports = { KB_VERSION: ${JSON.stringify(new Date().toISOString())}, PRODUCT_SKUS: ${JSON.stringify(PRODUCTS.map((p) => p.sku))}, KB_TEXT: ${JSON.stringify(KB)} };\n`;
+const out = `// lib/chatKnowledge.js -- GENERADO por scripts/generar-kb-chat.js. No editar a mano.\nmodule.exports = { KB_VERSION: ${JSON.stringify(new Date().toISOString())}, PRODUCT_SKUS: ${JSON.stringify(PRODUCTS.map((p) => p.sku))}, PRODUCT_NAMES: ${JSON.stringify(Object.fromEntries(PRODUCTS.map((p) => [p.sku, (p.name_i18n && p.name_i18n.es) || p.sku])))}, KB_TEXT: ${JSON.stringify(KB)} };\n`;
 fs.writeFileSync(path.join(root, 'lib', 'chatKnowledge.js'), out, 'utf8');
 console.log(`OK: lib/chatKnowledge.js con ${PRODUCTS.length} productos, ${KB.length} caracteres (~${Math.round(KB.length / 3.6)} tokens).`);

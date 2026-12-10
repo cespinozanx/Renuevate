@@ -363,13 +363,24 @@ function clipAuthHeader(env) {
 
 // Unico punto de salida hacia Clip: solo https://api.payclip.com, con timeout y
 // sin seguir redirecciones. Nunca se registran headers ni credenciales.
+// Fix 253: base de la API por ambiente. CLIP_TEST_API_BASE es opcional (por si Clip
+// asigna otro host para pruebas); solo se acepta https dentro de *.payclip.com.
+function clipApiBase(env) {
+  const raw = env === 'test' ? process.env.CLIP_TEST_API_BASE : null;
+  if (raw) {
+    try { const u = new URL(raw); if (u.protocol === 'https:' && (u.hostname === CLIP_HOST || u.hostname.endsWith('.' + CLIP_HOST))) return u.origin; } catch (e) { /* invalida: se ignora */ }
+  }
+  return CLIP_API_BASE;
+}
+
 async function clipRequest(path, method, bodyObj, env) {
-  const auth = clipAuthHeader(env || clipEnv());
+  env = env || clipEnv();
+  const auth = clipAuthHeader(env);
   if (!auth) { const e = new Error('CLIP_NOT_CONFIGURED'); e.code = 'CLIP_NOT_CONFIGURED'; throw e; }
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), CLIP_TIMEOUT_MS);
   try {
-    return await fetch(CLIP_API_BASE + path, {
+    return await fetch(clipApiBase(env) + path, {
       method,
       headers: { Authorization: auth, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: bodyObj ? JSON.stringify(bodyObj) : undefined,

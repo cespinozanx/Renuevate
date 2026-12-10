@@ -1182,6 +1182,13 @@ footer{background:var(--grey); color:#e2e2e2; padding-top:40px;}
 .chat-pcard .cp-body em{font-size:11.5px; font-style:normal; font-weight:700;}
 .chat-pcard .cp-cta{font-size:10.5px; font-weight:700; letter-spacing:.3px; white-space:nowrap; cursor:pointer; color:var(--gold-text);}
 .chat-pcard .cp-cta:hover{text-decoration:underline;}
+/* Fix 253: tarjeta de Julieta IA -- botones de compra debajo, a todo el ancho */
+.chat-pcard.ai{flex-wrap:wrap; align-items:flex-start;}
+.chat-pcard.ai .cp-body{min-width:0; flex:1 1 150px;}
+.chat-pcard.ai .cp-actions{flex-basis:100%; display:flex; gap:8px;}
+.chat-pcard.ai .cp-actions .cp-cta{flex:1; text-align:center; padding:8px 6px; border-radius:4px; border:1px solid var(--navy); color:var(--navy); font-size:11px;}
+.chat-pcard.ai .cp-actions .cp-cta.buy{background:var(--navy); color:#fff;}
+.chat-pcard.ai .cp-actions .cp-cta:hover{text-decoration:none; opacity:.9;}
 .chat-msg.user{background:var(--grey); color:#fff; align-self:flex-end; border-bottom-right-radius:2px;}
 .chat-wa-btn{display:flex; align-items:center; gap:8px; background:#25D366; color:#fff; border:none; border-radius:20px; padding:9px 16px; font-size:12px; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif; margin-top:2px;}
 .chat-wa-btn:hover{background:#1EBE5A;}
@@ -7787,6 +7794,24 @@ function findProductForChat(sku){
   }
   return null;
 }
+/* Fix 253: tarjeta de producto en respuestas de Julieta con IA -- boton directo
+   "Agregar al carrito" (si el producto no requiere elegir tono) + "Ver producto". */
+function chatAIProductCardHtml(match){
+  var j = DYN[currentLang].julieta;
+  var p = match.p, v = match.v;
+  var addLbl = { es: 'Agregar al carrito', en: 'Add to cart', fr: 'Ajouter au panier' }[currentLang] || 'Agregar al carrito';
+  var needsShade = p.shades && p.shades.length;
+  var viewJs = "closeAllPanels(); goVertical('" + v + "'); openProductDetail('" + p.sku + "');";
+  var desc = String(p.desc || ''); if (desc.length > 95) desc = desc.slice(0, 92).replace(/\s+\S*$/, '') + '...';
+  return '<div class="chat-pcard ai">' +
+    '<div class="cp-icon" style="color:' + vColor(v) + '">' + iconSvg(v) + '</div>' +
+    '<div class="cp-body"><b style="cursor:pointer" onclick="' + viewJs + '">' + p.name + '</b><span>' + desc + '</span><em>' + p.price + '</em></div>' +
+    '<div class="cp-actions">' +
+      (needsShade ? '' : '<div class="cp-cta buy" onclick="addToCart(\'' + p.sku + '\', 1)">' + addLbl + '</div>') +
+      '<div class="cp-cta" onclick="' + viewJs + '">' + (needsShade ? ({ es: 'Elegir tono y comprar', en: 'Choose shade and buy', fr: 'Choisir la teinte' }[currentLang] || 'Elegir tono y comprar') : j.viewProductLabel()) + '</div>' +
+    '</div>' +
+  '</div>';
+}
 function askJulietaAI(text){
   JULIETA.aiBusy = true;
   JULIETA.aiHistory.push({ role: 'user', content: text });
@@ -7810,7 +7835,7 @@ function askJulietaAI(text){
       JULIETA.aiHistory.push({ role: 'assistant', content: j.reply });
       addChatMsg(formatAIReply(j.reply), 'bot');
       var cards = '';
-      (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) cards += chatProductResultCardHtml(m); });
+      (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) cards += chatAIProductCardHtml(m); });
       if (cards) addChatMsg(cards, 'bot');
       if (j.whatsapp) addChatMsg(waButtonHtml(DYN[currentLang].julieta.talkHumanLabel()), 'bot');
     })
