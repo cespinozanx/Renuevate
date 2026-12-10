@@ -8033,7 +8033,7 @@ function escapeChatHtml(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,
 function formatAIReply(t){
   var h = escapeChatHtml(t);
   h = h.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
-  h = h.replace(/(https:\/\/(?:renuevatehoy\.vercel\.app|seytu\.omnilife\.com|guia-seytu\.omnilife\.com|portal\.omnilife\.com)[^\s<)]*)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  h = h.replace(/(https:\/\/renuevatehoy\.vercel\.app[^\s<)]*)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   return h.replace(/\n+/g, '<br>');
 }
 function findProductForChat(sku){

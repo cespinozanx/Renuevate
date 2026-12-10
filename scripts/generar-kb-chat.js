@@ -3,7 +3,7 @@
 // con IA, lib/chatAI.js). Se arma UNA vez desde el catalogo real
 // (db/seed-products.js: precio, beneficios, modo de uso e ingredientes que se
 // tomaron de seytu.omnilife.com) + politicas de la tienda + datos de marca de
-// SEYTU y de la Familia Omnilife. El chat NO consulta seytu.omnilife.com en
+// SEYTU. Fix 249: sin enlaces externos ni Familia Omnilife (Julieta solo vende aqui). El chat NO consulta seytu.omnilife.com en
 // cada pregunta: lee este archivo (y Anthropic lo guarda en cache).
 //
 // Uso:  node scripts\generar-kb-chat.js      (correr tras cambiar catalogo/precios)
@@ -66,22 +66,16 @@ const KB = `# BASE DE CONOCIMIENTO RENUEVATE (generada ${new Date().toISOString(
 - Atencion humana: WhatsApp +52 998 329 9195 en horario habil. El sitio vende 24/7.
 - Programa de lealtad: cada compra suma; hay promociones por cumpleanos para perfiles completos.
 
-## 3. Marca SEYTU (fuente: seytu.omnilife.com)
-- SEYTU es la marca de cosmeticos de Grupo OMNILIFE (Guadalajara, Jalisco, Mexico). Lineas: cuidado de la piel, maquillaje, capilar y coloracion, suplementos; submarcas System, Omniplus y KENYAVERGARA.
+## 3. Marca SEYTU (contexto para contestar; NO se comparte ningun enlace externo)
+- SEYTU es la marca de cosmeticos de Grupo OMNILIFE (Guadalajara, Jalisco, Mexico). Lineas: cuidado de la piel, maquillaje, capilar, suplementos; submarcas System, Omniplus y KENYAVERGARA.
 - SEYTU declara productos hipoalergenicos, 100% libres de parabenos y libres de crueldad animal. No declara que sean veganos: si preguntan, decir que no tenemos esa confirmacion.
-- Productos con registro sanitario COFEPRIS; Omnilife muestra certificacion ISO 9001:2015 y distintivo COSMEP en su sitio.
-- Fichas, ingredientes y modos de uso oficiales: https://seytu.omnilife.com (guia de producto: https://guia-seytu.omnilife.com/mexico/).
+- Productos con registro sanitario COFEPRIS.
+- Todo producto que vendemos se compra AQUI en Renuevate: el cliente lo agrega al carrito desde la ficha del producto y paga en nuestro checkout.
 
-## 4. Familia Omnilife (registro como distribuidor)
-- Enlace de registro con nuestro codigo de distribuidor: https://renuevatehoy.vercel.app/unete/4868161BAA (tambien en el menu "¿Quieres ser parte de la familia Omnilife?").
-- Como Distribuidor Independiente se obtiene 25% de descuento en la primera compra y hasta 40% en compras posteriores, ademas de la posibilidad de generar ingresos revendiendo.
-- Para ser distribuidor se adquiere un kit de membresia (en el portal de Omnilife: Kit SEYTU u OMNILIFE-SEYTU desde $690 MXN; los componentes pueden cambiar). Registrarse solo como cliente es gratis pero no incluye descuento.
-- Precios, kits y condiciones los define Omnilife y pueden cambiar: para el detalle vigente, el portal de registro.
-
-## 5. Indice de productos (SKU = nombre (precio))
+## 4. Indice de productos (SKU = nombre (precio))
 ${productIndex.join('\n')}
 
-## 6. Fichas de producto
+## 5. Fichas de producto
 ${lines.join('\n')}
 `;
 
