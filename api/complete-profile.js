@@ -405,7 +405,7 @@ async function handleOmnilifeFamily(req, res, body) {
     // Fix 263: solicitud de inscripcion SEYTU atendida por Renuevate (sin enlaces externos).
     const link = 'https://portal.omnilife.com/registro?distributor_code=4868161BAA'; // Fix 267: link que se le entrega al cliente
     const state = typeof body.state === 'string' ? body.state.replace(/[^A-Za-zÀ-ÿñÑ .-]/g, '').trim().slice(0, 40) : null;
-    const channel = body.channel === 'login' ? 'login' : 'web';
+    const channel = ['login','home'].indexOf(body.channel) !== -1 ? body.channel : 'web';
 
     let whatsapp = { status: 'not_configured' };
     const lastSent = existing && existing.whatsapp && existing.whatsapp.sent_at ? new Date(existing.whatsapp.sent_at) : null;
