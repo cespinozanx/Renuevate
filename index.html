@@ -847,6 +847,62 @@ body.viewing-product-page .home-only{display:none;}
 .ord-empty p{margin:0;} .ord-empty span{font-size:12.5px; color:#7A7A7A;}
 .ord-empty button{background:#6B3FA0; color:#fff; border:0; border-radius:999px; padding:10px 22px; font-weight:700; cursor:pointer; margin-top:6px;}
 @media(max-width:560px){ .ord-head .ord-no{margin-left:0; text-align:left;} .ord-step span{font-size:9.5px;} }
+/* ===== Fix 269: panel de administracion con menu lateral, colores e iconos ===== */
+.admin-panel-modal.adm2{display:grid; grid-template-columns:220px 1fr; padding:0; overflow:hidden; max-height:92vh;}
+.adm-side{background:linear-gradient(180deg,#3D2A57 0%,#6B3FA0 100%); color:#fff; padding:22px 14px; display:flex; flex-direction:column; gap:18px; min-height:70vh;}
+.adm-brand{font-family:'Bodoni Moda','Playfair Display',serif; font-size:20px; letter-spacing:2px; padding:0 8px;}
+.adm-brand .logo-accent{color:#E9C979; font-style:italic;}
+.adm-brand small{display:block; font:700 10px 'Manrope',sans-serif; letter-spacing:2px; text-transform:uppercase; color:#D9C8F0; margin-top:4px;}
+.adm-nav{display:flex; flex-direction:column; gap:4px;}
+.adm-nav-btn, .adm-logout{display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; color:#E9DDF8; padding:10px 12px; border-radius:10px; font:600 13px 'Manrope',sans-serif; cursor:pointer; text-align:left;}
+.adm-nav-btn svg, .adm-logout svg{width:18px; height:18px; flex:none;}
+.adm-nav-btn:hover{background:rgba(255,255,255,.1);}
+.adm-nav-btn.is-active{background:#fff; color:#3D2A57; box-shadow:0 6px 16px rgba(0,0,0,.18);}
+.adm-logout{margin-top:auto; color:#F6C6C6;} .adm-logout:hover{background:rgba(255,255,255,.08);}
+.adm-main{padding:26px 26px 22px; overflow-y:auto; max-height:92vh; background:#FBFAFD;}
+.adm-close{z-index:3;}
+.adm-btn-primary{background:#6B3FA0 !important; color:#fff !important; border:0 !important; border-radius:999px !important; padding:9px 18px !important;}
+.adm-chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+.adm-chip{border:1px solid #D9D2E2; background:#fff; color:#3D2A57; border-radius:999px; padding:7px 14px; font:700 11.5px 'Manrope',sans-serif; cursor:pointer;}
+.adm-chip.is-active{background:#6B3FA0; color:#fff; border-color:#6B3FA0;}
+.adm-refresh{background:#F4EEFB;}
+.adm-kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:14px;}
+.adm-kpi{border-radius:14px; padding:14px 16px; color:#fff; box-shadow:0 8px 18px rgba(40,24,70,.12);}
+.adm-kpi span{display:block; font-size:11.5px; opacity:.9; text-transform:uppercase; letter-spacing:.6px;}
+.adm-kpi b{display:block; font:800 22px 'Manrope',sans-serif; margin:4px 0 2px;}
+.adm-kpi em{font-style:normal; font-size:11.5px; opacity:.85;}
+.adm-kpi.k1{background:linear-gradient(135deg,#6B3FA0,#8E5CC8);} .adm-kpi.k2{background:linear-gradient(135deg,#B48A3C,#D8B26A);}
+.adm-kpi.k3{background:linear-gradient(135deg,#2E7D5B,#49A57C);} .adm-kpi.k4{background:linear-gradient(135deg,#2F5F98,#4C82C4);}
+.adm-kpi.k5{background:linear-gradient(135deg,#C2572C,#E3854F);} .adm-kpi.k6{background:linear-gradient(135deg,#8A2F5F,#B5528A);}
+.adm-kpi.k7{background:linear-gradient(135deg,#3D2A57,#6B3FA0);} .adm-kpi.k8{background:linear-gradient(135deg,#C2572C,#E3854F);}
+.adm-grid2{display:grid; grid-template-columns:1.6fr 1fr; gap:12px;}
+.adm-card{background:#fff; border:1px solid #ECE6F2; border-radius:14px; padding:14px 16px; margin-bottom:12px;}
+.adm-card h4{font-family:'Playfair Display',serif; font-size:16px; margin:0 0 10px;}
+.adm-bars{display:flex; align-items:flex-end; gap:8px; height:170px; padding-top:18px;}
+.adm-bar{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:4px;}
+.adm-bar i{display:block; width:70%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#8E5CC8,#6B3FA0);}
+.adm-bar em{font-style:normal; font-size:10px; color:#6B3FA0; font-weight:700;}
+.adm-bar span{font-size:10.5px; color:#7A6E86; text-transform:capitalize;}
+.adm-top{list-style:none; margin:0; padding:0;}
+.adm-top li{display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid #F1ECF5; font-size:12.5px;}
+.adm-top li b{width:24px; height:24px; border-radius:50%; background:#F4EEFB; color:#6B3FA0; display:flex; align-items:center; justify-content:center; font-size:12px; flex:none;}
+.adm-top li span{flex:1;} .adm-top li em{font-style:normal; color:#7A7A7A; font-size:11.5px; white-space:nowrap;}
+.adm-table-wrap{overflow-x:auto;}
+.adm-table{width:100%; border-collapse:collapse; font-size:12.5px;}
+.adm-table th{text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:#6B3FA0; background:#F7F3FC; padding:9px 10px;}
+.adm-table td{padding:10px; border-bottom:1px solid #F1ECF5; vertical-align:top;}
+.adm-table .num{text-align:right; white-space:nowrap;}
+.adm-muted{color:#8A8094; font-size:11.5px;}
+.adm-tag{display:inline-block; font-size:9.5px; font-weight:800; border-radius:999px; padding:2px 8px; margin-top:3px;}
+.adm-tag.test{background:#FFF1D6; color:#8A5300; border:1px solid #F5C97A;} .adm-tag.prod{background:#E3F4E8; color:#1E6B3A; border:1px solid #B9E0C6;}
+.adm-status{display:inline-block; font-size:11px; font-weight:700; border-radius:999px; padding:3px 10px; background:#F1ECF5; color:#3D2A57;}
+.adm-status.s-failed{background:#FDE7E4; color:#B3261E;} .adm-status.s-link_created{background:#FFF1D6; color:#8A5300;} .adm-status.s-expired{background:#EDEDED; color:#555;} .adm-status.s-amount_mismatch{background:#FDE7E4; color:#B3261E;}
+.adm-reason{display:inline-block; font-size:10.5px; font-weight:700; border-radius:999px; padding:2px 9px; background:#F4EEFB; color:#5A2F8F; margin:0 4px 4px 0;}
+.adm-wa{display:inline-block; background:#25D366; color:#fff !important; border-radius:999px; padding:5px 12px; font-weight:700; font-size:11.5px; text-decoration:none;}
+.adm-mail{display:inline-block; border:1px solid #D9D2E2; color:#3D2A57; border-radius:999px; padding:4px 11px; font-weight:700; font-size:11.5px; text-decoration:none;}
+.adm2 .admin-product-row.sel{background:#F4EEFB;} .adm2 .admin-filter-pill.is-active{background:#6B3FA0; border-color:#6B3FA0;}
+.adm2 .admin-product-badge{background:#E3F4E8; color:#1E6B3A;} .adm2 .admin-product-badge.inactive{background:#FDE7E4; color:#B3261E;}
+@media(max-width:900px){ .admin-panel-modal.adm2{grid-template-columns:1fr;} .adm-side{min-height:0; flex-direction:row; flex-wrap:wrap; align-items:center; padding:12px;} .adm-nav{flex-direction:row; flex-wrap:wrap;} .adm-logout{width:auto; margin-top:0;} .adm-grid2{grid-template-columns:1fr;} .adm-brand small{display:none;} }
 .cart-empty-all{display:block; margin:6px 0 4px auto; background:none; border:0; padding:4px 0; color:#B3261E; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; font-family:inherit;}
 .cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
@@ -2286,33 +2342,50 @@ var AZURA_CONFIG = {
   </div>
 </div>
 
+<!-- Fix 269: panel de administracion con menu lateral (Catalogo, Ventas, Intentos, Por contactar) -->
 <div class="profile-modal-overlay" id="adminPanelOverlay" onclick="if(event.target===this) closeAdminPanel();">
-  <div class="privacy-modal admin-panel-modal" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
-    <button class="privacy-modal-close" onclick="closeAdminPanel()" aria-label="Cerrar">&times;</button>
-    <div class="admin-panel-header">
-      <div>
-        <h3 id="adminPanelTitle" style="margin-bottom:2px;">Administración del catálogo</h3>
-        <p class="pm-subtitle" style="margin-bottom:0;">Edita textos, precios, imágenes, sistema y estado de los productos de Renuévate.</p>
-      </div>
-      <div style="display:flex; gap:10px;">
-        <button type="button" class="btn" style="border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="startNewAdminProduct()">+ Nuevo producto</button>
-        <button type="button" class="btn" style="border:1px solid var(--line); background:#fff; cursor:pointer;" onclick="logoutAdmin()">Cerrar sesión</button>
-      </div>
-    </div>
-    <div class="admin-panel-layout">
-      <div>
-        <div class="admin-product-list">
-          <div class="admin-system-filter-bar" id="adminSystemFilterBar"></div>
-          <div class="admin-product-list-search">
-            <input type="text" id="adminSearchInput" placeholder="Buscar por nombre o SKU" oninput="renderAdminProductList(this.value)">
+  <div class="privacy-modal admin-panel-modal adm2" role="dialog" aria-modal="true" aria-labelledby="adminPanelTitle">
+    <button class="privacy-modal-close adm-close" onclick="closeAdminPanel()" aria-label="Cerrar">&times;</button>
+    <aside class="adm-side">
+      <div class="adm-brand">RENU<span class="logo-accent">É</span>VATE<small>Administración</small></div>
+      <nav class="adm-nav">
+        <button type="button" class="adm-nav-btn is-active" data-v="catalog" onclick="setAdminView('catalog')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Catálogo</span></button>
+        <button type="button" class="adm-nav-btn" data-v="sales" onclick="setAdminView('sales')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg><span>Ventas</span></button>
+        <button type="button" class="adm-nav-btn" data-v="attempts" onclick="setAdminView('attempts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg><span>Intentos de compra</span></button>
+        <button type="button" class="adm-nav-btn" data-v="contacts" onclick="setAdminView('contacts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.4.7 4 2.8 4 6"/></svg><span>Por contactar</span></button>
+      </nav>
+      <button type="button" class="adm-logout" onclick="logoutAdmin()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Cerrar sesión</span></button>
+    </aside>
+    <section class="adm-main">
+      <div id="admViewCatalog" class="adm-view">
+        <div class="admin-panel-header">
+          <div>
+            <h3 id="adminPanelTitle" style="margin-bottom:2px;">Catálogo</h3>
+            <p class="pm-subtitle" style="margin-bottom:0;">Edita textos, precios, imágenes, sistema y estado de los productos.</p>
           </div>
-          <div id="adminProductList"><div class="admin-empty-state">Cargando…</div></div>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn adm-btn-primary" onclick="startNewAdminProduct()">+ Nuevo producto</button>
+          </div>
+        </div>
+        <div class="admin-panel-layout">
+          <div>
+            <div class="admin-product-list">
+              <div class="admin-system-filter-bar" id="adminSystemFilterBar"></div>
+              <div class="admin-product-list-search">
+                <input type="text" id="adminSearchInput" placeholder="Buscar por nombre o SKU" oninput="renderAdminProductList(this.value)">
+              </div>
+              <div id="adminProductList"><div class="admin-empty-state">Cargando…</div></div>
+            </div>
+          </div>
+          <div class="admin-form" id="adminFormWrap">
+            <div class="admin-empty-state">Selecciona un producto de la lista, o crea uno nuevo.</div>
+          </div>
         </div>
       </div>
-      <div class="admin-form" id="adminFormWrap">
-        <div class="admin-empty-state">Selecciona un producto de la lista, o crea uno nuevo.</div>
-      </div>
-    </div>
+      <div id="admViewSales" class="adm-view" style="display:none;"></div>
+      <div id="admViewAttempts" class="adm-view" style="display:none;"></div>
+      <div id="admViewContacts" class="adm-view" style="display:none;"></div>
+    </section>
   </div>
 </div>
 
@@ -5798,8 +5871,112 @@ function submitAdminLogin(ev){
   return false;
 }
 
+/* ===================== Fix 269: reportes del panel de administracion ===================== */
+var ADM_ENV = 'all';
+function setAdminView(v){
+  document.querySelectorAll('.adm-nav-btn').forEach(function(b){ b.classList.toggle('is-active', b.getAttribute('data-v') === v); });
+  ['catalog','sales','attempts','contacts'].forEach(function(k){ var el = document.getElementById('admView' + k.charAt(0).toUpperCase() + k.slice(1)); if (el) el.style.display = k === v ? '' : 'none'; });
+  if (v !== 'catalog') loadAdminReport(v);
+}
+function admEsc(t){ return escapeChatHtml(t == null ? '' : String(t)); }
+function admDate(d, withTime){ try { return new Date(d).toLocaleString('es-MX', withTime ? { timeZone: 'America/Cancun', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { timeZone: 'America/Cancun', day: '2-digit', month: 'short' }); } catch (e) { return ''; } }
+function admEnvChips(type){
+  var opts = [['all','Todo'],['prod','Producción'],['test','Prueba']];
+  return '<div class="adm-chips">' + opts.map(function(o){ return '<button type="button" class="adm-chip' + (ADM_ENV === o[0] ? ' is-active' : '') + '" onclick="ADM_ENV=\'' + o[0] + '\'; loadAdminReport(\'' + type + '\')">' + o[1] + '</button>'; }).join('') +
+    '<button type="button" class="adm-chip adm-refresh" onclick="loadAdminReport(\'' + type + '\')">↻ Actualizar</button></div>';
+}
+function admHead(title, sub, type, withEnv){
+  return '<div class="admin-panel-header"><div><h3 style="margin-bottom:2px;">' + title + '</h3><p class="pm-subtitle" style="margin-bottom:0;">' + sub + '</p></div>' + (withEnv ? admEnvChips(type) : '<div class="adm-chips"><button type="button" class="adm-chip adm-refresh" onclick="loadAdminReport(\'' + type + '\')">↻ Actualizar</button></div>') + '</div>';
+}
+function admEnvTag(env){ return env === 'test' ? '<span class="adm-tag test">PRUEBA</span>' : '<span class="adm-tag prod">REAL</span>'; }
+function admWa(phone, text){
+  var d = String(phone || '').replace(/\D/g, ''); if (!d) return '';
+  if (d.length === 10) d = '52' + d;
+  return '<a class="adm-wa" target="_blank" rel="noopener" href="https://wa.me/' + d + '?text=' + encodeURIComponent(text || '') + '">WhatsApp</a>';
+}
+function loadAdminReport(type){
+  var map = { sales: 'admViewSales', attempts: 'admViewAttempts', contacts: 'admViewContacts' };
+  var box = document.getElementById(map[type]); if (!box) return;
+  box.innerHTML = '<div class="admin-empty-state">Cargando reporte…</div>';
+  fetch('/api/admin?resource=reports&type=' + type + '&env=' + ADM_ENV, { credentials: 'same-origin' })
+    .then(function(r){ return r.json().then(function(j){ return { status: r.status, j: j }; }); })
+    .then(function(res){
+      if (res.status === 401){ closeAdminPanel(); openAdminLogin && openAdminLogin(); return; }
+      if (!res.j || !res.j.ok){ box.innerHTML = '<div class="admin-empty-state">No se pudo cargar el reporte.</div>'; return; }
+      if (type === 'sales') renderAdminSales(box, res.j);
+      if (type === 'attempts') renderAdminAttempts(box, res.j);
+      if (type === 'contacts') renderAdminContacts(box, res.j);
+    })
+    .catch(function(){ box.innerHTML = '<div class="admin-empty-state">No se pudo cargar el reporte.</div>'; });
+}
+function renderAdminSales(box, d){
+  var max = Math.max.apply(null, d.days.map(function(x){ return x.total; }).concat([1]));
+  var bars = d.days.map(function(x){
+    var h = Math.round(x.total / max * 100);
+    var lbl = new Date(x.day + 'T12:00:00Z').toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', timeZone: 'UTC' });
+    return '<div class="adm-bar"><em>' + (x.total ? formatMXN(x.total).replace(' MXN','') : '') + '</em><i style="height:' + Math.max(h, x.total ? 6 : 2) + '%"></i><span>' + lbl + '</span></div>';
+  }).join('');
+  var top = d.top.length ? d.top.map(function(t, i){ return '<li><b>' + (i + 1) + '</b><span>' + admEsc(t.name) + '</span><em>' + t.qty + ' pzas · ' + formatMXN(t.total) + '</em></li>'; }).join('') : '<li class="adm-muted">Sin ventas en la semana.</li>';
+  var rows = d.orders.length ? d.orders.map(function(o){
+    return '<tr><td><b>' + admEsc(o.order_no) + '</b><br><span class="adm-muted">' + admDate(o.created_at, true) + '</span></td>' +
+      '<td>' + admEsc((o.customer && o.customer.name) || '—') + '<br><span class="adm-muted">' + admEsc((o.customer && o.customer.email) || '') + '</span></td>' +
+      '<td>' + o.items.map(function(it){ return admEsc(it.name) + ' ×' + it.qty; }).join('<br>') + '</td>' +
+      '<td>' + admEsc(o.ship_to || '—') + '</td>' +
+      '<td class="num"><b>' + formatMXN(o.total) + '</b><br>' + admEnvTag(o.env) + '</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="adm-muted" style="text-align:center; padding:24px;">Aún no hay ventas en estos 7 días.</td></tr>';
+  box.innerHTML = admHead('Ventas', 'Hoy y últimos 7 días (hora Cancún).', 'sales', true) +
+    '<div class="adm-kpis">' +
+      '<div class="adm-kpi k1"><span>Ventas de hoy</span><b>' + formatMXN(d.today.total) + '</b><em>' + d.today.count + ' pedido(s)</em></div>' +
+      '<div class="adm-kpi k2"><span>Ventas de la semana</span><b>' + formatMXN(d.week.total) + '</b><em>' + d.week.count + ' pedido(s)</em></div>' +
+      '<div class="adm-kpi k3"><span>Ticket promedio</span><b>' + formatMXN(d.week.avg) + '</b><em>últimos 7 días</em></div>' +
+      '<div class="adm-kpi k4"><span>Piezas vendidas</span><b>' + d.week.units + '</b><em>últimos 7 días</em></div>' +
+    '</div>' +
+    '<div class="adm-grid2"><div class="adm-card"><h4>Ventas por día</h4><div class="adm-bars">' + bars + '</div></div>' +
+    '<div class="adm-card"><h4>Más vendidos</h4><ol class="adm-top">' + top + '</ol></div></div>' +
+    '<div class="adm-card"><h4>Pedidos</h4><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Envío</th><th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+function renderAdminAttempts(box, d){
+  var rows = d.attempts.length ? d.attempts.map(function(a){
+    var c = a.customer || {};
+    return '<tr><td>' + admDate(a.created_at, true) + '</td>' +
+      '<td><b>' + admEsc(c.name || '—') + '</b><br><span class="adm-muted">' + admEsc(c.email || '') + '</span></td>' +
+      '<td>' + a.items.map(function(it){ return admEsc(it.name) + ' ×' + it.qty; }).join('<br>') + '</td>' +
+      '<td><span class="adm-status s-' + admEsc(a.status) + '">' + admEsc(a.status_label) + '</span>' + (a.failure ? '<br><span class="adm-muted">' + admEsc(a.failure) + '</span>' : '') + '</td>' +
+      '<td class="num"><b>' + formatMXN(a.total) + '</b><br>' + admEnvTag(a.env) + '</td>' +
+      '<td>' + admWa(c.phone, 'Hola' + (c.name ? ' ' + c.name.split(' ')[0] : '') + ', vimos que no se completó tu compra en Renuévate. ¿Te ayudo a terminarla?') + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="adm-muted" style="text-align:center; padding:24px;">Sin intentos sin completar en 14 días.</td></tr>';
+  box.innerHTML = admHead('Intentos de compra', 'Clientes que iniciaron el pago y no lo completaron (últimos 14 días).', 'attempts', true) +
+    '<div class="adm-kpis"><div class="adm-kpi k5"><span>Intentos sin completar</span><b>' + d.count + '</b><em>14 días</em></div>' +
+    '<div class="adm-kpi k6"><span>Monto en juego</span><b>' + formatMXN(d.amount) + '</b><em>ventas por recuperar</em></div></div>' +
+    '<div class="adm-card"><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Qué pasó</th><th class="num">Monto</th><th>Contactar</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+var ADM_CONTACTS = [];
+function renderAdminContacts(box, d){
+  ADM_CONTACTS = d.contacts || [];
+  var rows = ADM_CONTACTS.length ? ADM_CONTACTS.map(function(c){
+    var cart = (c.cart || []).map(function(it){ var m = findProductForChat(it.sku); return (m ? m.p.name : it.sku) + ' ×' + it.qty; }).join(', ');
+    return '<tr><td><b>' + admEsc(c.name || '—') + '</b><br><span class="adm-muted">' + admEsc(c.email || '') + '</span>' + (c.phone ? '<br><span class="adm-muted">' + admEsc(c.phone) + '</span>' : '') + '</td>' +
+      '<td>' + c.reasons.map(function(r){ return '<span class="adm-reason">' + admEsc(r) + '</span>'; }).join(' ') + (cart ? '<br><span class="adm-muted">Carrito: ' + admEsc(cart) + '</span>' : '') + '</td>' +
+      '<td>' + (c.last_at ? admDate(c.last_at, true) : '—') + '</td>' +
+      '<td>' + admWa(c.phone, 'Hola' + (c.name ? ' ' + c.name.split(' ')[0] : '') + ', soy de Renuévate. ¿Te puedo ayudar con tu compra?') + (c.email ? ' <a class="adm-mail" href="mailto:' + admEsc(c.email) + '">Correo</a>' : '') + '</td></tr>';
+  }).join('') : '<tr><td colspan="4" class="adm-muted" style="text-align:center; padding:24px;">Nadie pendiente por contactar.</td></tr>';
+  box.innerHTML = admHead('Por contactar', 'Personas que se registraron, dejaron carrito, intentaron pagar o pidieron info y aún no compran (90 días).', 'contacts', false) +
+    '<div class="adm-kpis"><div class="adm-kpi k7"><span>Personas por contactar</span><b>' + d.count + '</b><em>sin compra real</em></div>' +
+    '<div class="adm-kpi k8"><span>Con carrito abandonado</span><b>' + ADM_CONTACTS.filter(function(c){ return c.reasons.indexOf('Carrito abandonado') !== -1; }).length + '</b><em>prioridad alta</em></div>' +
+    '<div class="adm-kpi k3" style="cursor:pointer" onclick="downloadAdminContactsCsv()"><span>Exportar</span><b>⬇ CSV</b><em>para Excel</em></div></div>' +
+    '<div class="adm-card"><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Persona</th><th>Motivo</th><th>Última actividad</th><th>Contactar</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+function downloadAdminContactsCsv(){
+  var q = function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+  var lines = ['Nombre,Correo,Telefono,Motivo,Ultima actividad'];
+  ADM_CONTACTS.forEach(function(c){ lines.push([q(c.name), q(c.email), q(c.phone), q(c.reasons.join(' / ')), q(c.last_at ? new Date(c.last_at).toISOString() : '')].join(',')); });
+  var blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'renuevate-por-contactar.csv'; document.body.appendChild(a); a.click(); a.remove();
+}
+
 function openAdminPanel(){
   document.getElementById('adminPanelOverlay').classList.add('is-open');
+  setAdminView('catalog');
   loadAdminProducts();
 }
 function closeAdminPanel(){

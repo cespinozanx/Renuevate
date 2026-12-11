@@ -29,6 +29,7 @@
 // DELETE /api/admin?resource=auth      -> logout
 // GET    /api/admin?resource=products  -> catalogo real completo (admin)
 // PUT    /api/admin?resource=products  -> upsert de un producto por sku
+// GET    /api/admin?resource=reports&type=sales|attempts|contacts&env=all|prod|test -> Fix 269
 
 const { MongoClient } = require('mongodb');
 const { applyCors } = require('../lib/cors');
@@ -39,6 +40,7 @@ const {
   setAdminSessionCookie,
   clearAdminSessionCookie,
 } = require('../lib/adminAuth');
+const { handleReports } = require('../lib/adminReports');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'azura';
@@ -204,6 +206,12 @@ module.exports = async (req, res) => {
     const db = await getDb();
     if (resource === 'auth') { await handleAuth(req, res, db); return; }
     if (resource === 'products') { await handleProducts(req, res, db); return; }
+    if (resource === 'reports') {
+      if (!isAdminRequest(req)) { res.status(401).json({ error: 'Sesión de administrador requerida.' }); return; }
+      if (req.method !== 'GET') { res.status(405).json({ error: 'Method not allowed' }); return; }
+      if (!(await checkRateLimit(req, res, db, { scope: 'admin-reports', limit: 60, windowSec: 60 }))) return;
+      await handleReports(req, res, db); return;
+    }
     res.status(400).json({ error: 'Falta ?resource=auth|products' });
   } catch (err) {
     console.error('admin.js error:', err);
