@@ -1367,6 +1367,17 @@ footer{background:var(--grey); color:#e2e2e2; padding-top:40px;}
 .chat-body{flex:1; overflow-y:auto; padding:16px; background:#FAFAF8; display:flex; flex-direction:column; gap:10px;}
 .chat-msg{max-width:82%; padding:10px 13px; border-radius:10px; font-size:13px; line-height:1.5;}
 .chat-msg.bot{background:#fff; border:1px solid var(--line); align-self:flex-start; border-bottom-left-radius:2px;}
+.chat-msg.bot.has-products{max-width:96%;}
+.chat-mini-row{display:flex; gap:8px; overflow-x:auto; margin-top:10px; padding-bottom:4px; scroll-snap-type:x mandatory;}
+.chat-mini{flex:0 0 118px; scroll-snap-align:start; border:1px solid var(--line); border-radius:8px; padding:7px; display:flex; flex-direction:column; gap:3px; background:#fff;}
+.chat-mini .cm-img{height:78px; border-radius:6px; background:#F4F1F8; display:flex; align-items:center; justify-content:center; overflow:hidden; cursor:pointer;}
+.chat-mini .cm-img img{width:100%; height:100%; object-fit:cover;}
+.chat-mini b{font-size:11.5px; line-height:1.3; cursor:pointer; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:30px;}
+.chat-mini em{font-style:normal; font-weight:700; font-size:12px; color:var(--navy);}
+.chat-mini button{background:#6B3FA0; color:#fff; border:none; border-radius:14px; padding:5px 0; font:700 11px 'Manrope',sans-serif; cursor:pointer;}
+.chat-mini button:hover{background:#5A3388;}
+/* Fix 273: en celular el chat no queda debajo del encabezado (se cortaba el nombre de Julieta). */
+@media (max-width:760px){ .chat-panel.open{z-index:70; top:10px; height:auto !important; max-height:none;} }
 .chat-typing{display:flex; gap:4px; align-items:center; padding:12px 14px;}
 .chat-typing .dot{width:6px; height:6px; border-radius:50%; background:var(--grey); opacity:.35; animation:chatDot 1.1s infinite ease-in-out;}
 .chat-typing .dot:nth-child(2){animation-delay:.15s;}
@@ -8563,11 +8574,13 @@ function askJulietaAI(text){
       if (!j || !j.ok || !j.reply){ fail(j && (j.code === 'AI_OFF' || j.code === 'BUDGET')); return; }
       hideTyping();
       JULIETA.aiHistory.push({ role: 'assistant', content: j.reply });
-      addChatMsg(formatAIReply(j.reply), 'bot');
-      var cards = '';
-      (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) cards += chatAIProductCardHtml(m); });
-      if (cards) addChatMsg(cards, 'bot');
-      if (j.whatsapp) addChatMsg(waButtonHtml(DYN[currentLang].julieta.talkHumanLabel()), 'bot');
+      // Fix 273: texto + productos en UNA burbuja; el chat se queda al inicio de la respuesta.
+      var matches = [];
+      (j.skus || []).forEach(function(sku){ var m = findProductForChat(sku); if (m) matches.push(m); });
+      var html = formatAIReply(j.reply) + chatMiniCardsHtml(matches) + (j.whatsapp ? '<div style="margin-top:8px">' + waButtonHtml(DYN[currentLang].julieta.talkHumanLabel()) + '</div>' : '');
+      var replyDiv = addChatMsg(html, 'bot');
+      if (matches.length) replyDiv.classList.add('has-products');
+      chatScrollToMsg(replyDiv);
       // Fix 254: opciones rapidas sugeridas por Julieta (se tocan en lugar de escribir).
       if (j.options && j.options.length){
         renderDynamicOptions(j.options.map(function(lbl){
@@ -8609,6 +8622,30 @@ function addChatMsg(text, who){
   div.innerHTML = text;
   body.appendChild(div);
   body.scrollTop = body.scrollHeight;
+  return div;
+}
+/* Fix 273: deja visible el INICIO de la respuesta (no el final) para que se lea completa. */
+function chatScrollToMsg(div){
+  var body = document.getElementById('chatBody');
+  if (!body || !div) return;
+  body.scrollTop = Math.max(0, div.offsetTop - body.offsetTop - 12);
+}
+/* Fix 273: productos de Julieta como carrusel compacto dentro de la misma burbuja
+   (patron Amazon Rufus / Sephora): foto, nombre, precio y un solo boton. */
+function chatMiniCardsHtml(matches){
+  if (!matches.length) return '';
+  var addLbl = { es: 'Agregar', en: 'Add', fr: 'Ajouter' }[currentLang] || 'Agregar';
+  var shadeLbl = { es: 'Ver tonos', en: 'Shades', fr: 'Teintes' }[currentLang] || 'Ver tonos';
+  return '<div class="chat-mini-row">' + matches.map(function(m){
+    var p = m.p, v = m.v, needsShade = p.shades && p.shades.length;
+    var viewJs = "closeAllPanels(); goVertical('" + v + "'); openProductDetail('" + p.sku + "');";
+    var img = p.thumb || p.img;
+    return '<div class="chat-mini">' +
+      '<div class="cm-img" onclick="' + viewJs + '">' + (img ? '<img src="' + img + '" alt="" loading="lazy">' : iconSvg(v)) + '</div>' +
+      '<b onclick="' + viewJs + '">' + p.name + '</b><em>' + p.price + '</em>' +
+      '<button type="button" onclick="' + (needsShade ? viewJs : "addToCart('" + p.sku + "', 1)") + '">' + (needsShade ? shadeLbl : addLbl) + '</button>' +
+    '</div>';
+  }).join('') + '</div>';
 }
 function askTopic(topic){
   var dict = I18N[currentLang];
