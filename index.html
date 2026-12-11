@@ -1039,6 +1039,10 @@ footer{background:var(--grey); color:#e2e2e2; padding-top:40px;}
 .chat-human:hover{background:#1EBE5A;}
 .chat-head .chat-human span{display:inline; font-size:11px; color:#fff; margin:0;}
 .hc-join-wrap{margin-top:18px;}
+.adm-mailbar{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 14px;}
+.adm-mailtest,.adm-resend{background:#6B3FA0; color:#fff; border:none; border-radius:8px; padding:8px 14px; font:700 12px 'Manrope',sans-serif; cursor:pointer;}
+.adm-resend{padding:4px 10px; font-size:11px; margin-top:4px;}
+#admMailResult{font-size:13px;} #admMailResult.ok{color:#067647; font-weight:700;} #admMailResult.bad{color:#B42318; font-weight:700;}
 .hc-join{width:100%; display:flex; align-items:center; justify-content:center; gap:12px; background:#6B3FA0; color:#fff; border:none; border-radius:12px; padding:18px 22px; font:700 17px 'Manrope',sans-serif; letter-spacing:.2px; cursor:pointer; box-shadow:0 6px 18px rgba(107,63,160,.25); transition:background .15s, transform .15s;}
 .hc-join:hover{background:#5A3388; transform:translateY(-1px);}
 @media (max-width:760px){ .hc-join{font-size:15px; padding:15px 16px;} .hc-join-wrap{margin-top:12px;} .chat-float{bottom:16px;} .chat-panel{bottom:84px !important;} }
@@ -5923,6 +5927,36 @@ function loadAdminReport(type){
     })
     .catch(function(){ box.innerHTML = '<div class="admin-empty-state">No se pudo cargar el reporte.</div>'; });
 }
+/* Fix 272: estado del aviso por correo de cada pedido + prueba/reenvio. */
+var ADM_MAIL_REASON = { not_configured: 'Faltan variables de correo en Vercel', missing_ORDER_EMAIL_FROM: 'Falta ORDER_EMAIL_FROM', timeout: 'El proveedor no respondió', network: 'Error de red' };
+function admMailReason(m){
+  if (!m) return 'Sin registro (pedido anterior al aviso por correo)';
+  if (ADM_MAIL_REASON[m.reason]) return ADM_MAIL_REASON[m.reason];
+  if (/^http_401/.test(m.reason || '')) return 'Llave de Brevo inválida (401)';
+  if (/^http_4/.test(m.reason || '')) return 'Brevo rechazó el envío (' + m.reason.replace('http_','') + ')' + (m.detail ? ': ' + m.detail : '');
+  return (m.reason || 'Error') + (m.detail ? ': ' + m.detail : '');
+}
+function admMailCell(o){
+  if (o.mail && o.mail.sent) return '<span class="adm-tag prod">Enviado</span>';
+  return '<span class="adm-tag test" style="background:#FDECEC;color:#B42318;">No enviado</span><br><span class="adm-muted">' + admEsc(admMailReason(o.mail)) + '</span><br><button type="button" class="adm-resend" onclick="admMailTest(\'' + admEsc(o.id) + '\', this)">Reenviar</button>';
+}
+function admMailTest(orderId, btn){
+  var out = document.getElementById('admMailResult');
+  if (btn) btn.disabled = true;
+  if (out) out.textContent = 'Enviando…';
+  fetch('/api/admin?resource=mailtest', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(orderId ? { orderId: orderId } : {}) })
+    .then(function(r){ return r.json().then(function(j){ return { status: r.status, j: j }; }, function(){ return { status: r.status, j: null }; }); })
+    .then(function(res){
+      if (btn) btn.disabled = false;
+      if (res.status === 429){ if (out) out.textContent = 'Demasiados intentos, espera unos minutos.'; return; }
+      if (!res.j || !res.j.ok){ if (out) out.textContent = 'No se pudo probar el correo (' + res.status + ').'; return; }
+      var c = res.j.config, missing = Object.keys(c).filter(function(k){ return !c[k] && k !== 'RESEND_API_KEY' && !(k === 'ORDER_NOTIFY_BCC'); });
+      var msg = res.j.result.sent ? '✔ Enviado por ' + (res.j.result.provider || '') + '. Revisa la bandeja (y Spam/Promociones).' : '✖ ' + admMailReason(res.j.result) + (missing.length ? ' · Faltan: ' + missing.join(', ') : '');
+      if (out){ out.textContent = msg; out.className = res.j.result.sent ? 'ok' : 'bad'; }
+      if (orderId) loadAdminReport('sales');
+    })
+    .catch(function(){ if (btn) btn.disabled = false; if (out) out.textContent = 'Error de red al probar el correo.'; });
+}
 function renderAdminSales(box, d){
   var max = Math.max.apply(null, d.days.map(function(x){ return x.total; }).concat([1]));
   var bars = d.days.map(function(x){
@@ -5936,9 +5970,11 @@ function renderAdminSales(box, d){
       '<td>' + admEsc((o.customer && o.customer.name) || '—') + '<br><span class="adm-muted">' + admEsc((o.customer && o.customer.email) || '') + '</span></td>' +
       '<td>' + o.items.map(function(it){ return admEsc(it.name) + ' ×' + it.qty; }).join('<br>') + '</td>' +
       '<td>' + admEsc(o.ship_to || '—') + '</td>' +
-      '<td class="num"><b>' + formatMXN(o.total) + '</b><br>' + admEnvTag(o.env) + '</td></tr>';
-  }).join('') : '<tr><td colspan="5" class="adm-muted" style="text-align:center; padding:24px;">Aún no hay ventas en estos 7 días.</td></tr>';
+      '<td class="num"><b>' + formatMXN(o.total) + '</b><br>' + admEnvTag(o.env) + '</td>' +
+      '<td>' + admMailCell(o) + '</td></tr>';
+  }).join('') : '<tr><td colspan="6" class="adm-muted" style="text-align:center; padding:24px;">Aún no hay ventas en estos 7 días.</td></tr>';
   box.innerHTML = admHead('Ventas', 'Hoy y últimos 7 días (hora Cancún).', 'sales', true) +
+    '<div class="adm-mailbar"><button type="button" class="adm-mailtest" onclick="admMailTest()">Probar correo de ventas</button><span id="admMailResult"></span></div>' +
     '<div class="adm-kpis">' +
       '<div class="adm-kpi k1"><span>Ventas de hoy</span><b>' + formatMXN(d.today.total) + '</b><em>' + d.today.count + ' pedido(s)</em></div>' +
       '<div class="adm-kpi k2"><span>Ventas de la semana</span><b>' + formatMXN(d.week.total) + '</b><em>' + d.week.count + ' pedido(s)</em></div>' +
@@ -5947,7 +5983,7 @@ function renderAdminSales(box, d){
     '</div>' +
     '<div class="adm-grid2"><div class="adm-card"><h4>Ventas por día</h4><div class="adm-bars">' + bars + '</div></div>' +
     '<div class="adm-card"><h4>Más vendidos</h4><ol class="adm-top">' + top + '</ol></div></div>' +
-    '<div class="adm-card"><h4>Pedidos</h4><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Envío</th><th class="num">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+    '<div class="adm-card"><h4>Pedidos</h4><div class="adm-table-wrap"><table class="adm-table"><thead><tr><th>Pedido</th><th>Cliente</th><th>Productos</th><th>Envío</th><th class="num">Total</th><th>Correo</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
 }
 function renderAdminAttempts(box, d){
   var rows = d.attempts.length ? d.attempts.map(function(a){

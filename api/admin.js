@@ -41,6 +41,33 @@ const {
   clearAdminSessionCookie,
 } = require('../lib/adminAuth');
 const { handleReports } = require('../lib/adminReports');
+const { sendOrderNotification } = require('../lib/orderEmail');
+
+// Fix 272: diagnostico del correo de venta. POST ?resource=mailtest {orderId?}
+// Sin orderId manda un correo de muestra; con orderId reenvia el de ese pedido.
+// Responde que variables existen (si/no, nunca su valor) y la respuesta del proveedor.
+async function handleMailTest(req, res, db) {
+  const has = (k) => !!String(process.env[k] || '').trim();
+  const config = {
+    ORDER_NOTIFY_EMAIL: has('ORDER_NOTIFY_EMAIL'), ORDER_NOTIFY_BCC: has('ORDER_NOTIFY_BCC'),
+    BREVO_API_KEY: has('BREVO_API_KEY'), ORDER_EMAIL_FROM: has('ORDER_EMAIL_FROM'), RESEND_API_KEY: has('RESEND_API_KEY'),
+  };
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  let order;
+  if (body.orderId) {
+    const { ObjectId } = require('mongodb');
+    if (!ObjectId.isValid(String(body.orderId))) { res.status(400).json({ error: 'orderId invalido' }); return; }
+    order = await db.collection('orders').findOne({ _id: new ObjectId(String(body.orderId)) });
+    if (!order) { res.status(404).json({ error: 'Pedido no encontrado' }); return; }
+  } else {
+    const now = new Date();
+    order = { _id: null, _sample: true, items: [{ name: 'Producto de prueba (correo de muestra)', unit_price: 10, qty: 1 }], subtotal: 10, total: 10, currency: 'MXN',
+      payment_env: 'test', clip_receipt_no: 'MUESTRA', customer_snapshot: { name: 'Prueba de correo', email: null }, ship_to: null, paid_at: now, created_at: now };
+  }
+  const result = await sendOrderNotification(order);
+  if (order._id) await db.collection('orders').updateOne({ _id: order._id }, { $set: { notify_email: { ...result, at: new Date(), resent: true } } });
+  res.status(200).json({ ok: true, config, result });
+}
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'azura';
@@ -211,6 +238,12 @@ module.exports = async (req, res) => {
       if (req.method !== 'GET') { res.status(405).json({ error: 'Method not allowed' }); return; }
       if (!(await checkRateLimit(req, res, db, { scope: 'admin-reports', limit: 60, windowSec: 60 }))) return;
       await handleReports(req, res, db); return;
+    }
+    if (resource === 'mailtest') {
+      if (!isAdminRequest(req)) { res.status(401).json({ error: 'Sesión de administrador requerida.' }); return; }
+      if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
+      if (!(await checkRateLimit(req, res, db, { scope: 'admin-mailtest', limit: 6, windowSec: 600 }))) return;
+      await handleMailTest(req, res, db); return;
     }
     res.status(400).json({ error: 'Falta ?resource=auth|products' });
   } catch (err) {
