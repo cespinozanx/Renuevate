@@ -8,6 +8,9 @@ echo  1/2  Actualizando esquema de la base (Atlas)
 echo ============================================
 call node db\collections.js
 if errorlevel 1 goto :faildb
+REM Fix 271: producto de prueba (solo visible con CLIP_ENV=test); idempotente, no toca otros productos
+call node db\seed-products.js --only=TEST-01
+if errorlevel 1 goto :faildb
 echo.
 echo ============================================
 echo  2/2  Subiendo a GitHub (Vercel publica en 1-2 min)

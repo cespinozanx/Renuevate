@@ -39,6 +39,7 @@
 
 const { MongoClient, ObjectId } = require('mongodb');
 const { applyCors } = require('../lib/cors');
+const { isTestOnly, hiddenInEnv } = require('../lib/testProduct');
 const { getSessionCustomerId } = require('../lib/session');
 const { checkRateLimit } = require('../lib/rateLimit');
 const { recordPurchaseForLoyalty } = require('../lib/promotionsEngine');
@@ -441,11 +442,12 @@ async function buildClipCartLines(db, custId) {
   for (const line of activeLines) {
     const product = bySku.get(line.sku);
     if (!product) continue; // sku inactivo/retirado: se ignora igual que en el carrito visible
+    if (hiddenInEnv(product)) continue; // Fix 271: producto de prueba nunca se cobra en produccion
     const qty = Number(line.qty);
     const unit = Number(product.unit_price);
     if (!Number.isInteger(qty) || qty < 1 || qty > 999) return { error: 'Cantidad invalida en el carrito.', code: 400 };
     if (product.currency && product.currency !== 'MXN') return { error: 'Moneda no soportada para este producto.', code: 400 };
-    if (!Number.isFinite(unit) || unit < floor) {
+    if (!Number.isFinite(unit) || unit < (isTestOnly(product) ? CLIP_MIN_AMOUNT : floor)) {
       console.error('checkout.js (clip) - SECURITY PRICE_GUARD: precio por debajo del piso, cobro bloqueado', { sku: product.sku, unit_price: unit, floor });
       return { error: 'Uno de los productos del carrito tiene un precio no valido. Escribenos para ayudarte.', code: 409 };
     }

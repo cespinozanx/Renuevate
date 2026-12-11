@@ -18,6 +18,7 @@ const { MongoClient } = require('mongodb');
 const { applyCors } = require('../lib/cors');
 const { checkRateLimit } = require('../lib/rateLimit');
 const { handleChat } = require('../lib/chatAI');
+const { hiddenInEnv } = require('../lib/testProduct');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'azura';
@@ -63,7 +64,8 @@ module.exports = async (req, res) => {
       .project({ _id: 0 })
       .toArray();
 
-    res.status(200).json({ ok: true, products });
+    // Fix 271: el producto de prueba solo se publica con CLIP_ENV=test.
+    res.status(200).json({ ok: true, products: products.filter((p) => !hiddenInEnv(p)) });
   } catch (err) {
     console.error('products.js error:', err);
     res.status(500).json({ error: err.message || 'Error interno del servidor.' });

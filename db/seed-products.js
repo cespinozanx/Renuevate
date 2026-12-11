@@ -339,6 +339,14 @@ const PRODUCTS = [
   { sku: 'BAG-TERRACOTA', vertical: 'accessory', price: '$329 MXN', related: [],
     name_i18n: { es: 'Bolsa Terracota XL', en: 'Terracotta XL Bag', fr: 'Sac Terracotta XL' },
     description_i18n: { es: 'Mas espacio, para viajar con tu sistema completo.', en: 'More room, to travel with your full system.', fr: "Plus d'espace pour voyager avec votre systeme complet." } },
+  // Fix 271: clon de la brocha (NACAR-13) al monto minimo de Clip para probar cobros.
+  // test_only:true -> solo se muestra y se cobra con CLIP_ENV=test (ver lib/testProduct.js).
+  { sku: 'TEST-01', vertical: 'nacar', price: '$10 MXN', related: [], favorito: false, test_only: true,
+    name_i18n: { es: 'Producto de prueba', en: 'Test product', fr: 'Produit de test' },
+    description_i18n: { es: 'Solo para probar pagos con Clip en ambiente de pruebas. No se envia.', en: 'Only for testing Clip payments in the test environment. Not shipped.', fr: 'Uniquement pour tester les paiements Clip en environnement de test. Non expedie.' },
+    image: 'media/nacar-13-brocha-front.webp',
+    images: ['media/nacar-13-brocha-front.webp', 'media/nacar-13-brocha-closeup-bucket.webp', 'media/nacar-13-brocha-closeup-mano.webp'],
+    long_description_es: ['Producto exclusivo para pruebas de pago.', 'Clon de la Brocha para Maquillaje Liquido.', 'No genera envio.'] },
 ];
 
 async function main() {
@@ -348,7 +356,11 @@ async function main() {
   try {
     const db = client.db(MONGODB_DB);
     const now = new Date();
+    // Fix 271: --only=SKU1,SKU2 siembra solo esos productos (no pisa precios/ediciones del panel en el resto).
+    const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+    const only = onlyArg ? onlyArg.slice(7).split(',').map((x) => x.trim()).filter(Boolean) : null;
     for (const p of PRODUCTS) {
+      if (only && only.indexOf(p.sku) === -1) continue;
       const setFields = {
         vertical: p.vertical,
         name_i18n: p.name_i18n,
@@ -393,6 +405,7 @@ async function main() {
       // ver VALID_SYSTEMS en api/admin.js. Mismo patron !== undefined que el
       // resto de campos opcionales de este loop.
       if (p.system !== undefined) setFields.system = p.system;
+      setFields.test_only = p.test_only === true; // Fix 271
 
       await db.collection('products').updateOne(
         { sku: p.sku },
@@ -404,7 +417,7 @@ async function main() {
 
     // Desactiva (no borra) los skus de demostracion reemplazados por productos
     // reales -- ver RETIRED_DEMO_SKUS arriba.
-    for (const sku of RETIRED_DEMO_SKUS) {
+    for (const sku of (only ? [] : RETIRED_DEMO_SKUS)) {
       const result = await db.collection('products').updateOne(
         { sku },
         { $set: { status: 'inactive', updated_at: now } }

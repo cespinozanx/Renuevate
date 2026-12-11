@@ -31,6 +31,7 @@
 
 const { MongoClient, ObjectId } = require('mongodb');
 const { applyCors } = require('../lib/cors');
+const { hiddenInEnv } = require('../lib/testProduct');
 const { getSessionCustomerId } = require('../lib/session');
 const { checkRateLimit } = require('../lib/rateLimit');
 
@@ -121,7 +122,7 @@ async function hydrateCart(db, cartDoc) {
     // frontend pueda mandarlo de vuelta en changeCartQty/removeCartItem/etc.
     const shade = normalizeShade(i.shade);
     let hydrated;
-    if (!product || product.status !== 'active') {
+    if (!product || product.status !== 'active' || hiddenInEnv(product)) {
       hydrated = { sku: i.sku, qty: i.qty, shade: shade || null, unavailable: true };
     } else {
       const lineTotal = product.unit_price * i.qty;
@@ -185,7 +186,7 @@ module.exports = async (req, res) => {
       if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_CART_QTY) { res.status(400).json({ error: `qty debe ser un entero entre 1 y ${MAX_CART_QTY}.` }); return; }
 
       const product = await db.collection('products').findOne({ sku, status: 'active' });
-      if (!product) { res.status(404).json({ error: `El producto ${sku} no existe o no esta disponible.` }); return; }
+      if (!product || hiddenInEnv(product)) { res.status(404).json({ error: `El producto ${sku} no existe o no esta disponible.` }); return; }
 
       // Fix 84: la linea existente se busca por (sku, shade) -- ver
       // itemMatchFilter(). Si el producto no tiene tono (shade undefined) el

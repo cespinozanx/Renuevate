@@ -1709,7 +1709,7 @@ var AZURA_CONFIG = {
         </div>
       </div>
       <a onclick="openBeautyCategory(['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], 'nav.beauty.cleanser'); closeNav();" data-i18n="nav.beauty.cleanser">Cuidado de la piel</a>
-      <a onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment'); closeNav();" data-i18n="nav.beauty.treatment">Maquillaje</a>
+      <a onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15','TEST-01'], 'nav.beauty.treatment'); closeNav();" data-i18n="nav.beauty.treatment">Maquillaje</a>
       <!-- Fix 250: se quita el acceso "Familia Omnilife" (Carlos: no mandar clientes a Omnilife). -->
       <!-- Fix 69: buscador -- reemplaza al viejo icono de lupa del header
            (quitado en Fix 56). Ahora es un item de nav normal, a la derecha
@@ -1773,7 +1773,7 @@ var AZURA_CONFIG = {
       <img src="media/hero-cat-piel-v1.webp" srcset="media/hero-cat-piel-v1-sm.webp 400w, media/hero-cat-piel-v1.webp 680w" sizes="(max-width:760px) 46vw, 27vw" alt="" width="680" height="615" decoding="async">
       <span class="hc-sr" data-i18n="heroCats.piel">Cuidado de la piel</span>
     </button>
-    <button type="button" class="hc-tile hc-maq" onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], 'nav.beauty.treatment')">
+    <button type="button" class="hc-tile hc-maq" onclick="openBeautyCategory(['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15','TEST-01'], 'nav.beauty.treatment')">
       <img src="media/hero-cat-maquillaje-v1.webp" srcset="media/hero-cat-maquillaje-v1-sm.webp 460w, media/hero-cat-maquillaje-v1.webp 920w" sizes="(max-width:760px) 56vw, 36vw" alt="" width="920" height="1300" fetchpriority="high">
       <span class="hc-sr" data-i18n="heroCats.maquillaje">Maquillaje</span>
     </button>
@@ -7580,7 +7580,7 @@ function runProductSearch(e){
   if (!matchProduct){
     var categories = [
       { skus:['NACAR-06','NACAR-07','NACAR-08','NACAR-09','NACAR-10'], labelKey:'nav.beauty.cleanser' },
-      { skus:['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15'], labelKey:'nav.beauty.treatment' },
+      { skus:['NACAR-11','NACAR-12','NACAR-13','NACAR-14','NACAR-15','TEST-01'], labelKey:'nav.beauty.treatment' },
       { skus:['NACAR-09'], labelKey:'nav.beauty.sunscreen' }
     ];
     for (var c = 0; c < categories.length; c++){
