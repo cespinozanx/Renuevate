@@ -50,6 +50,7 @@ async function handleMailTest(req, res, db) {
   const has = (k) => !!String(process.env[k] || '').trim();
   const config = {
     ORDER_NOTIFY_EMAIL: has('ORDER_NOTIFY_EMAIL'), ORDER_NOTIFY_BCC: has('ORDER_NOTIFY_BCC'),
+    GMAIL_USER: has('GMAIL_USER'), GMAIL_APP_PASSWORD: has('GMAIL_APP_PASSWORD'),
     BREVO_API_KEY: has('BREVO_API_KEY'), ORDER_EMAIL_FROM: has('ORDER_EMAIL_FROM'), RESEND_API_KEY: has('RESEND_API_KEY'),
   };
   const body = req.body && typeof req.body === 'object' ? req.body : {};
@@ -64,7 +65,8 @@ async function handleMailTest(req, res, db) {
     order = { _id: null, _sample: true, items: [{ name: 'Producto de prueba (correo de muestra)', unit_price: 10, qty: 1 }], subtotal: 10, total: 10, currency: 'MXN',
       payment_env: 'test', clip_receipt_no: 'MUESTRA', customer_snapshot: { name: 'Prueba de correo', email: null }, ship_to: null, paid_at: now, created_at: now };
   }
-  const result = await sendOrderNotification(order);
+  // Reenvio: solo el aviso interno; al cliente no se le duplica la confirmacion.
+  const result = await sendOrderNotification(order, { customer: false });
   if (order._id) await db.collection('orders').updateOne({ _id: order._id }, { $set: { notify_email: { ...result, at: new Date(), resent: true } } });
   res.status(200).json({ ok: true, config, result });
 }

@@ -5939,7 +5939,7 @@ function loadAdminReport(type){
     .catch(function(){ box.innerHTML = '<div class="admin-empty-state">No se pudo cargar el reporte.</div>'; });
 }
 /* Fix 272: estado del aviso por correo de cada pedido + prueba/reenvio. */
-var ADM_MAIL_REASON = { not_configured: 'Faltan variables de correo en Vercel', missing_ORDER_EMAIL_FROM: 'Falta ORDER_EMAIL_FROM', timeout: 'El proveedor no respondió', network: 'Error de red' };
+var ADM_MAIL_REASON = { gmail_auth: 'Google rechazó GMAIL_USER o la contraseña de aplicación', not_configured: 'Faltan variables de correo en Vercel', missing_ORDER_EMAIL_FROM: 'Falta ORDER_EMAIL_FROM', timeout: 'El proveedor no respondió', network: 'Error de red' };
 function admMailReason(m){
   if (!m) return 'Sin registro (pedido anterior al aviso por correo)';
   if (ADM_MAIL_REASON[m.reason]) return ADM_MAIL_REASON[m.reason];
@@ -5961,7 +5961,7 @@ function admMailTest(orderId, btn){
       if (btn) btn.disabled = false;
       if (res.status === 429){ if (out) out.textContent = 'Demasiados intentos, espera unos minutos.'; return; }
       if (!res.j || !res.j.ok){ if (out) out.textContent = 'No se pudo probar el correo (' + res.status + ').'; return; }
-      var c = res.j.config, missing = Object.keys(c).filter(function(k){ return !c[k] && k !== 'RESEND_API_KEY' && !(k === 'ORDER_NOTIFY_BCC'); });
+      var c = res.j.config, missing = []; if (!c.ORDER_NOTIFY_EMAIL) missing.push('ORDER_NOTIFY_EMAIL'); if (!(c.GMAIL_USER && c.GMAIL_APP_PASSWORD) && !c.BREVO_API_KEY && !c.RESEND_API_KEY){ if (!c.GMAIL_USER) missing.push('GMAIL_USER'); if (!c.GMAIL_APP_PASSWORD) missing.push('GMAIL_APP_PASSWORD'); }
       var msg = res.j.result.sent ? '✔ Enviado por ' + (res.j.result.provider || '') + '. Revisa la bandeja (y Spam/Promociones).' : '✖ ' + admMailReason(res.j.result) + (missing.length ? ' · Faltan: ' + missing.join(', ') : '');
       if (out){ out.textContent = msg; out.className = res.j.result.sent ? 'ok' : 'bad'; }
       if (orderId) loadAdminReport('sales');
