@@ -811,6 +811,42 @@ body.viewing-product-page .home-only{display:none;}
 .seytu-btn{background:#6B3FA0 !important; color:#fff !important;} .seytu-btn:disabled{opacity:.45; cursor:not-allowed;}
 .seytu-modal input[type="email"], .seytu-modal select{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:2px; font-size:14.5px; font-family:inherit;}
 @media(max-width:760px){ .seytu-modal input, .seytu-modal select{font-size:16px !important;} }
+.profile-modal:has(#accPanelOrders){max-width:640px;}
+.acc-hello{display:flex; gap:12px; align-items:center; background:#F4EEFB; border-radius:12px; padding:12px 14px; margin:8px 0 14px;}
+.acc-hello .acc-av{width:40px; height:40px; border-radius:50%; background:#6B3FA0; color:#fff; display:flex; align-items:center; justify-content:center; font:700 17px 'Manrope',sans-serif; flex:none;}
+.acc-hello b{display:block; font-size:15px; color:#2A1A40;} .acc-hello span{display:block; font-size:12px; color:#6E6478;}
+.acc-tabs{display:flex; gap:6px; border-bottom:1px solid #ECE8E2; margin-bottom:14px;}
+.acc-tab{background:none; border:0; padding:10px 14px; font:700 13px 'Manrope',sans-serif; color:#7A7A7A; cursor:pointer; border-bottom:3px solid transparent; margin-bottom:-1px;}
+.acc-tab.is-active{color:#6B3FA0; border-bottom-color:#6B3FA0;}
+.ord-card{border:1px solid #E6E0EC; border-radius:12px; overflow:hidden; margin-bottom:14px; background:#fff;}
+.ord-head{display:flex; flex-wrap:wrap; gap:6px 22px; background:#F7F4FA; padding:10px 14px; border-bottom:1px solid #EEE8F5;}
+.ord-head span{display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.6px; color:#7A6E86;}
+.ord-head b{display:block; font-size:12.5px; color:#2A1A40;}
+.ord-head .ord-no{margin-left:auto; text-align:right;}
+.ord-ship b{max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:underline dotted; cursor:help;}
+.ord-test{display:inline-block; margin-top:3px; font-style:normal; font-size:10px; font-weight:800; color:#8A5300; background:#FFF1D6; border:1px solid #F5C97A; border-radius:999px; padding:1px 8px;}
+.ord-body{padding:12px 14px;}
+.ord-status b{font-size:14.5px; color:#1E6B3A;}
+.ord-track{display:flex; margin:10px 0 12px;}
+.ord-step{flex:1; position:relative; text-align:center; font-size:10.5px; color:#9A92A4;}
+.ord-step i{display:block; width:12px; height:12px; border-radius:50%; background:#E4DDEB; margin:0 auto 5px; position:relative; z-index:1;}
+.ord-step:not(:first-child)::before{content:""; position:absolute; top:5px; right:50%; width:100%; height:2px; background:#E4DDEB;}
+.ord-step.done{color:#3D2A57; font-weight:700;} .ord-step.done i{background:#6B3FA0;} .ord-step.done:not(:first-child)::before{background:#6B3FA0;}
+.ord-item{display:flex; gap:12px; padding:10px 0; border-top:1px solid #F1ECF5;}
+.ord-img{width:64px; height:64px; flex:none; border-radius:10px; background:#F3EFE9; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+.ord-img img{width:100%; height:100%; object-fit:cover;} .ord-img span{font:600 22px 'Playfair Display',serif; color:#6B3FA0;}
+.ord-info b{display:block; font-size:13.5px; color:#1E1E1E; cursor:pointer;} .ord-info b:hover{color:#6B3FA0;}
+.ord-info span{display:block; font-size:12px; color:#7A7A7A; margin:2px 0 6px;}
+.ord-btns{display:flex; gap:8px; flex-wrap:wrap;}
+.ord-btns button{border:1px solid #D9D2E2; background:#fff; border-radius:999px; padding:6px 12px; font:700 11.5px 'Manrope',sans-serif; cursor:pointer; color:#3D2A57;}
+.ord-btns .ord-buy{background:#6B3FA0; border-color:#6B3FA0; color:#fff;}
+.ord-foot{display:flex; gap:16px; justify-content:flex-end; border-top:1px solid #F1ECF5; padding-top:10px; margin-top:4px;}
+.ord-foot a, .ord-foot button{background:none; border:0; padding:0; font:700 12px 'Manrope',sans-serif; color:#6B3FA0; text-decoration:underline; cursor:pointer;}
+.ord-receipt{background:#FBFAF8; border:1px solid #ECE8E2; border-radius:8px; padding:10px 12px; margin-top:10px; font-size:12px; line-height:1.7; color:#3D3D3D;}
+.ord-empty{display:flex; flex-direction:column; align-items:center; gap:8px; padding:36px 10px; text-align:center;}
+.ord-empty p{margin:0;} .ord-empty span{font-size:12.5px; color:#7A7A7A;}
+.ord-empty button{background:#6B3FA0; color:#fff; border:0; border-radius:999px; padding:10px 22px; font-weight:700; cursor:pointer; margin-top:6px;}
+@media(max-width:560px){ .ord-head .ord-no{margin-left:0; text-align:left;} .ord-step span{font-size:9.5px;} }
 .cart-empty-all{display:block; margin:6px 0 4px auto; background:none; border:0; padding:4px 0; color:#B3261E; font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; font-family:inherit;}
 .cart-foot{position:sticky; bottom:0; background:#fff; z-index:2; box-shadow:0 -6px 14px rgba(0,0,0,.04);}
 .cart-subtotal{display:flex; justify-content:space-between; font-size:15px; font-weight:700; margin-bottom:14px;}
@@ -2379,7 +2415,14 @@ var AZURA_CONFIG = {
       <button type="button" class="account-logout-link" onclick="logout()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="account.logoutLabel">Cerrar sesión</span></button>
     </div>
     <p class="pm-subtitle" id="accSubtitle" data-i18n="account.subtitle">Inicia sesión para administrar tus direcciones de envío.</p>
-
+    <!-- Fix 268: Mi cuenta estilo marketplace -- saludo, accesos y pestañas Pedidos / Direcciones -->
+    <div class="acc-hello" id="accHello"></div>
+    <div class="acc-tabs" role="tablist">
+      <button type="button" class="acc-tab is-active" id="accTabOrders" onclick="setAccountTab('orders')">Mis pedidos</button>
+      <button type="button" class="acc-tab" id="accTabAddr" onclick="setAccountTab('addr')">Direcciones</button>
+    </div>
+    <div id="accPanelOrders" class="acc-panel"><div id="ordersList" class="orders-list"></div></div>
+    <div id="accPanelAddr" class="acc-panel" style="display:none;">
     <h3 style="font-size:17px; margin-bottom:4px;" data-i18n="account.addressesTitle">Direcciones de envío</h3>
     <p class="pm-subtitle" data-i18n="account.addressesSubtitle">Guarda una o varias direcciones para tus pedidos.</p>
     <div id="addrListContainer" class="pm-list"></div>
@@ -2448,6 +2491,7 @@ var AZURA_CONFIG = {
         <div class="pm-success" id="addrSuccess"></div>
       </form>
     </div>
+    </div><!-- /accPanelAddr -->
     <div class="account-logout-bar">
       <button type="button" class="account-logout-btn" onclick="logout()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span data-i18n="account.logoutLabel">Cerrar sesión</span></button>
     </div>
@@ -5074,10 +5118,104 @@ function closeCart(){
 // alcanzable sin frontend que lo use. La unica captura de tarjeta real del
 // sitio sigue siendo la pasarela de pago (Clip) al momento del pago (ver startCheckout()),
 // que es quien tokeniza -- este servidor nunca vuelve a tocar el numero.
-function openAccountModal(){
+function openAccountModal(tab){
   if (!CURRENT_CUSTOMER.id){ requireLogin(); return; }
   document.getElementById('accountModalOverlay').classList.add('is-open');
+  var sub = document.getElementById('accSubtitle'); if (sub) sub.style.display = 'none';
+  var fn = (CURRENT_CUSTOMER.name || '').split(/\s+/)[0] || '';
+  fn = fn ? fn.charAt(0).toUpperCase() + fn.slice(1).toLowerCase() : '';
+  var hello = document.getElementById('accHello');
+  if (hello) hello.innerHTML = '<span class="acc-av">' + (fn ? fn.charAt(0) : '·') + '</span><div><b>' + (fn ? ORD_T().hello + ', ' + escapeChatHtml(fn) : ORD_T().account) + '</b><span>' + ORD_T().helloSub + '</span></div>';
+  setAccountTab(tab || 'orders');
   loadAddresses();
+}
+/* ===================== Fix 268: Mis pedidos (estilo marketplace) ===================== */
+function ORD_T(){
+  var M = ({
+    es: { hello: 'Hola', account: 'Mi cuenta', helloSub: 'Aquí ves tus pedidos y direcciones.', tabOrders: 'Mis pedidos', tabAddr: 'Direcciones', placed: 'Pedido realizado', total: 'Total', shipTo: 'Enviar a', orderNo: 'Pedido', test: 'PRUEBA', arrives: 'Llega aprox. el', steps: ['Pago confirmado', 'Preparando', 'En camino', 'Entregado'], again: 'Comprar de nuevo', view: 'Ver producto', help: 'Ayuda con el pedido', receipt: 'Comprobante', receiptNo: 'Recibo Clip', paidWith: 'Pagado con Clip (tarjeta)', env: 'Ambiente', envTest: 'Prueba (sin cobro real)', envProd: 'Producción', qty: 'Cant.', empty: 'Aún no tienes pedidos', emptySub: 'Cuando compres, aquí verás el estado y el detalle de cada pedido.', shop: 'Ver productos', loading: 'Cargando tus pedidos...', error: 'No pudimos cargar tus pedidos. Intenta de nuevo.', waMsg: 'Hola, necesito ayuda con mi pedido {no}.', count: function(n){ return n === 1 ? '1 pedido' : n + ' pedidos'; } },
+    en: { hello: 'Hi', account: 'My account', helloSub: 'Your orders and addresses.', tabOrders: 'My orders', tabAddr: 'Addresses', placed: 'Order placed', total: 'Total', shipTo: 'Ship to', orderNo: 'Order', test: 'TEST', arrives: 'Arrives around', steps: ['Payment confirmed', 'Preparing', 'On its way', 'Delivered'], again: 'Buy again', view: 'View product', help: 'Get help', receipt: 'Receipt', receiptNo: 'Clip receipt', paidWith: 'Paid with Clip (card)', env: 'Environment', envTest: 'Test (no real charge)', envProd: 'Production', qty: 'Qty', empty: 'No orders yet', emptySub: 'Once you buy, you will see each order status here.', shop: 'Shop products', loading: 'Loading your orders...', error: 'We could not load your orders. Try again.', waMsg: 'Hi, I need help with my order {no}.', count: function(n){ return n === 1 ? '1 order' : n + ' orders'; } },
+    fr: { hello: 'Bonjour', account: 'Mon compte', helloSub: 'Vos commandes et adresses.', tabOrders: 'Mes commandes', tabAddr: 'Adresses', placed: 'Commande passée', total: 'Total', shipTo: 'Livrer à', orderNo: 'Commande', test: 'TEST', arrives: 'Arrivée vers le', steps: ['Paiement confirmé', 'Préparation', 'En route', 'Livrée'], again: 'Racheter', view: 'Voir le produit', help: "Besoin d'aide", receipt: 'Reçu', receiptNo: 'Reçu Clip', paidWith: 'Payé avec Clip (carte)', env: 'Environnement', envTest: 'Test (aucun débit réel)', envProd: 'Production', qty: 'Qté', empty: 'Aucune commande', emptySub: 'Vos commandes apparaîtront ici.', shop: 'Voir les produits', loading: 'Chargement...', error: 'Impossible de charger vos commandes.', waMsg: "Bonjour, j'ai besoin d'aide avec ma commande {no}.", count: function(n){ return n === 1 ? '1 commande' : n + ' commandes'; } }
+  });
+  return M[currentLang] || M.es;
+}
+function setAccountTab(t){
+  var T = ORD_T();
+  var to = document.getElementById('accTabOrders'), ta = document.getElementById('accTabAddr');
+  if (to){ to.textContent = T.tabOrders; to.classList.toggle('is-active', t === 'orders'); }
+  if (ta){ ta.textContent = T.tabAddr; ta.classList.toggle('is-active', t !== 'orders'); }
+  document.getElementById('accPanelOrders').style.display = t === 'orders' ? '' : 'none';
+  document.getElementById('accPanelAddr').style.display = t === 'orders' ? 'none' : '';
+  if (t === 'orders') loadOrders();
+}
+function deliveryEtaFrom(dateStr){
+  var base = new Date(new Date(dateStr).getTime() - 5 * 3600 * 1000);
+  var d = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth(), base.getUTCDate()));
+  var need = 4 + (base.getUTCHours() >= 14 ? 1 : 0), added = 0;
+  while (added < need){ d.setUTCDate(d.getUTCDate() + 1); var wd = d.getUTCDay(); if (wd !== 0 && wd !== 6) added++; }
+  var loc = currentLang === 'en' ? 'en-US' : (currentLang === 'fr' ? 'fr-FR' : 'es-MX');
+  return d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
+function loadOrders(){
+  var box = document.getElementById('ordersList'); if (!box) return;
+  var T = ORD_T();
+  box.innerHTML = '<div class="ord-empty"><p>' + T.loading + '</p></div>';
+  fetch('/api/orders', { credentials: 'same-origin' })
+    .then(function(r){ if (r.status === 401){ handleSessionExpired(); return null; } return r.json(); })
+    .then(function(j){ if (!j) return; if (!j.ok){ box.innerHTML = '<div class="ord-empty"><p>' + T.error + '</p></div>'; return; } renderOrders(j.orders || []); })
+    .catch(function(){ box.innerHTML = '<div class="ord-empty"><p>' + T.error + '</p></div>'; });
+}
+function renderOrders(orders){
+  var box = document.getElementById('ordersList'); var T = ORD_T();
+  var hello = document.querySelector('#accHello span:last-child');
+  if (hello) hello.textContent = T.count(orders.length) + ' · ' + T.helloSub;
+  if (!orders.length){
+    box.innerHTML = '<div class="ord-empty">' + CART_BAG_SVG + '<p><b>' + T.empty + '</b></p><span>' + T.emptySub + '</span><button type="button" onclick="closeAccountModal(); openBeautyCatalog();">' + T.shop + '</button></div>';
+    return;
+  }
+  var loc = currentLang === 'en' ? 'en-US' : (currentLang === 'fr' ? 'fr-FR' : 'es-MX');
+  var stepIdx = { confirmed: 0, preparing: 1, shipped: 2, delivered: 3 };
+  var html = '';
+  orders.forEach(function(o, idx){
+    var placed = new Date(o.created_at).toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' });
+    var cur = stepIdx[o.status] !== undefined ? stepIdx[o.status] : 0;
+    var shipName = o.ship_to ? (o.ship_to.recipient_name || o.ship_to.label || '') : '';
+    var shipFull = o.ship_to && o.ship_to.lines ? o.ship_to.lines.join(' · ') : '';
+    html += '<div class="ord-card">' +
+      '<div class="ord-head">' +
+        '<div><span>' + T.placed + '</span><b>' + placed + '</b></div>' +
+        '<div><span>' + T.total + '</span><b>' + formatMXN(o.total) + '</b></div>' +
+        (shipName ? '<div class="ord-ship" title="' + escapeChatHtml(shipFull) + '"><span>' + T.shipTo + '</span><b>' + escapeChatHtml(shipName) + '</b></div>' : '') +
+        '<div class="ord-no"><span>' + T.orderNo + '</span><b>' + escapeChatHtml(o.order_no) + '</b>' + (o.payment_env === 'test' ? '<em class="ord-test">' + T.test + '</em>' : '') + '</div>' +
+      '</div>' +
+      '<div class="ord-body">' +
+        '<div class="ord-status"><b>' + (cur >= 3 ? T.steps[3] : T.arrives + ' ' + deliveryEtaFrom(o.created_at)) + '</b></div>' +
+        '<div class="ord-track">' + T.steps.map(function(st, i){ return '<div class="ord-step' + (i <= cur ? ' done' : '') + '"><i></i><span>' + st + '</span></div>'; }).join('') + '</div>';
+    o.items.forEach(function(it){
+      var m = (typeof findProductForChat === 'function') ? findProductForChat(it.sku) : null;
+      var img = m && m.p ? (m.p.thumb || m.p.img) : '';
+      var v = m ? m.v : 'nacar';
+      var viewJs = "closeAccountModal(); goVertical('" + v + "'); openProductDetail('" + it.sku + "');";
+      html += '<div class="ord-item">' +
+        '<div class="ord-img">' + (img ? '<img src="' + img + '" alt="" loading="lazy">' : '<span>' + escapeChatHtml(String(it.name || '?').charAt(0)) + '</span>') + '</div>' +
+        '<div class="ord-info"><b onclick="' + (m ? viewJs : '') + '">' + escapeChatHtml(it.name) + '</b>' +
+          '<span>' + T.qty + ' ' + it.qty + ' · ' + formatMXN(it.unit_price) + '</span>' +
+          '<div class="ord-btns">' + (m && !(m.p.shades && m.p.shades.length) ? '<button type="button" class="ord-buy" onclick="addToCart(\'' + it.sku + '\', 1)">' + T.again + '</button>' : '') +
+          (m ? '<button type="button" onclick="' + viewJs + '">' + T.view + '</button>' : '') + '</div>' +
+        '</div></div>';
+    });
+    var wa = 'https://wa.me/' + AZURA_CONFIG.WHATSAPP_NUMBER + '?text=' + encodeURIComponent(T.waMsg.replace('{no}', o.order_no));
+    html += '<div class="ord-foot">' +
+        '<a href="' + wa + '" target="_blank" rel="noopener">' + T.help + '</a>' +
+        '<button type="button" onclick="var d=document.getElementById(\'ordRc' + idx + '\'); d.style.display = d.style.display===\'none\' ? \'\' : \'none\';">' + T.receipt + '</button>' +
+      '</div>' +
+      '<div class="ord-receipt" id="ordRc' + idx + '" style="display:none;">' +
+        T.paidWith + '<br>' + T.receiptNo + ': <b>' + escapeChatHtml(o.receipt_no || '—') + '</b><br>' +
+        T.env + ': <b>' + (o.payment_env === 'test' ? T.envTest : T.envProd) + '</b>' +
+        (shipFull ? '<br>' + T.shipTo + ': ' + escapeChatHtml(shipFull) : '') +
+      '</div>' +
+      '</div></div>';
+  });
+  box.innerHTML = html;
 }
 function closeAccountModal(){
   document.getElementById('accountModalOverlay').classList.remove('is-open');

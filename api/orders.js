@@ -36,81 +36,47 @@ async function getDb() {
   return client.db(MONGODB_DB);
 }
 
+// Fix 268: este endpoint ahora SOLO lee el historial de pedidos del cliente con sesion
+// (pantalla "Mis pedidos"). El POST viejo (crear orden con precios enviados por el
+// navegador, riesgo R14 del registro de riesgos) se deshabilita: las ordenes solo
+// nacen de un pago confirmado por Clip (api/checkout.js -> settleClipSession).
+const { orderNo, addressLines } = require('../lib/orderEmail');
+
 module.exports = async (req, res) => {
-  applyCors(req, res, 'POST, OPTIONS');
+  applyCors(req, res, 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
   if (req.method === 'OPTIONS') { res.status(204).end(); return; }
-  if (req.method !== 'POST') { res.status(405).json({ error: 'Method not allowed' }); return; }
-
+  if (req.method === 'POST') { res.status(410).json({ error: 'Las ordenes se crean solo al confirmarse el pago.' }); return; }
+  if (req.method !== 'GET') { res.status(405).json({ error: 'Method not allowed' }); return; }
   try {
-    const db = await getDb();
-    // Fix 109: endpoint no usado hoy por el frontend real (ver comentario de
-    // archivo) pero sigue siendo alcanzable -- limite estricto.
-    if (!(await checkRateLimit(req, res, db, { scope: 'orders', limit: 10, windowSec: 60 }))) return;
-
-    const body = req.body || {};
-    const { items, currency } = body;
-
     const sessionCid = getSessionCustomerId(req);
     if (!sessionCid || !ObjectId.isValid(sessionCid)) {
       res.status(401).json({ error: 'Tu sesion expiro o no has iniciado sesion. Inicia sesion de nuevo.', code: 'SESSION_REQUIRED' });
       return;
     }
-    if (!Array.isArray(items) || items.length === 0) {
-      res.status(400).json({ error: 'La orden necesita al menos un item.' });
-      return;
-    }
-
-    let subtotal = 0;
-    const cleanItems = [];
-    for (const raw of items) {
-      const sku = raw && raw.sku;
-      const name = raw && raw.name;
-      const unitPrice = Number(raw && raw.unit_price);
-      const qty = Number(raw && raw.qty);
-      if (!sku || !name || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isInteger(qty) || qty < 1) {
-        res.status(400).json({ error: 'Cada item necesita sku, name, unit_price (>=0) y qty (entero >=1) validos.' });
-        return;
-      }
-      subtotal += unitPrice * qty;
-      // Fix 84: shade (tono, ver NACAR-11/12) es opcional -- este endpoint no
-      // se usa hoy desde el frontend (el flujo real de pago es api/checkout.js
-      // -> Mercado Pago -> webhook), pero se mantiene consistente con ese
-      // mismo contrato por si se vuelve a conectar mas adelante.
-      cleanItems.push({ sku, name, vertical: raw.vertical || null, unit_price: unitPrice, qty, shade: raw.shade || null });
-    }
-
-    const now = new Date();
-    const custId = new ObjectId(sessionCid);
-
-    const order = {
-      customer_id: custId,
-      items: cleanItems,
-      subtotal,
-      applied_promotions: [],
-      total: subtotal, // MVP: sin envio/impuestos/descuentos aplicados todavia
-      currency: currency || 'MXN',
-      status: 'confirmed',
-      created_at: now,
-    };
-
-    const insertResult = await db.collection('orders').insertOne(order);
-    order._id = insertResult.insertedId;
-
-    const readyList = await recordPurchaseForLoyalty(db, { customerId: custId, order, now });
-
-    res.status(201).json({
-      ok: true,
-      order: { id: order._id, total: order.total, currency: order.currency, status: order.status },
-      loyalty_rules_reward_ready: readyList.map((r) => ({
-        loyalty_rule_id: r.rule._id,
-        name: r.rule.name,
-        qualifying_count: r.progress.qualifying_count,
-      })),
-    });
+    const db = await getDb();
+    if (!(await checkRateLimit(req, res, db, { scope: 'orders-list', limit: 30, windowSec: 60 }))) return;
+    const docs = await db.collection('orders')
+      .find({ customer_id: new ObjectId(sessionCid) })
+      .sort({ created_at: -1 })
+      .limit(50)
+      .toArray();
+    const orders = docs.map((o) => ({
+      id: String(o._id),
+      order_no: orderNo(o),
+      created_at: o.created_at,
+      status: o.fulfillment_status || o.status || 'confirmed',
+      total: o.total,
+      currency: o.currency || 'MXN',
+      payment_provider: o.payment_provider || null,
+      payment_env: o.payment_env || 'prod',
+      receipt_no: o.clip_receipt_no || null,
+      ship_to: o.ship_to ? { label: o.ship_to.label || null, recipient_name: o.ship_to.recipient_name || null, lines: addressLines(o.ship_to) } : null,
+      items: (o.items || []).map((it) => ({ sku: it.sku, name: it.name, qty: it.qty, unit_price: it.unit_price, shade: it.shade || null })),
+    }));
+    res.status(200).json({ ok: true, orders });
   } catch (err) {
-    console.error('orders.js error:', err);
-    res.status(500).json({ error: err.message || 'Error interno del servidor.' });
+    console.error('orders.js error:', err && err.message);
+    res.status(500).json({ error: 'No pudimos cargar tus pedidos. Intenta de nuevo.' });
   }
 };

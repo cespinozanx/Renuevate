@@ -42,6 +42,7 @@ const { applyCors } = require('../lib/cors');
 const { getSessionCustomerId } = require('../lib/session');
 const { checkRateLimit } = require('../lib/rateLimit');
 const { recordPurchaseForLoyalty } = require('../lib/promotionsEngine');
+const { sendOrderNotification } = require('../lib/orderEmail');
 
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'azura';
@@ -536,9 +537,22 @@ async function handleCreateClipLink(req, res) {
 
     // Foto del pedido ANTES de salir a Clip: es la fuente de verdad contra la que se
     // valida el monto cobrado cuando Clip confirma el pago.
+    // Fix 268: foto de direccion de envio y cliente al momento de pagar (queda en la orden
+    // aunque despues editen o borren la direccion).
+    const addr = await db.collection('addresses').find({ customer_id: custId }).sort({ is_default: -1, created_at: 1 }).limit(1).next();
+    const cust = await db.collection('customers').findOne({ _id: custId }, { projection: { email: 1, first_name: 1, last_name: 1 } });
+    const shipTo = addr ? {
+      label: addr.label || null, recipient_name: addr.recipient_name || null, phone: addr.phone || null,
+      street: addr.street || null, ext_no: addr.ext_no || null, int_no: addr.int_no || null,
+      neighborhood: addr.neighborhood || null, city: addr.city || null, state: addr.state || null,
+      zip: addr.zip || null, references: addr.references || null,
+    } : null;
+    const customerSnapshot = cust ? { name: [cust.first_name, cust.last_name].filter(Boolean).join(' ') || null, email: cust.email || null } : null;
     const sessions = db.collection('checkout_sessions');
     const ins = await sessions.insertOne({
       customer_id: custId,
+      ship_to: shipTo,
+      customer_snapshot: customerSnapshot,
       provider: 'clip',
       clip_env: env,
       status: 'created',
@@ -671,6 +685,9 @@ async function settleClipSession(db, session) {
     payment_env: session.clip_env || 'prod',
     clip_payment_request_id: session.clip_payment_request_id,
     clip_receipt_no: pay.receipt_no ? String(pay.receipt_no) : null,
+    ship_to: session.ship_to || null,              // Fix 268
+    customer_snapshot: session.customer_snapshot || null,
+    paid_at: now,
     checkout_session_id: session._id,
     created_at: now,
   };
@@ -693,6 +710,14 @@ async function settleClipSession(db, session) {
   await sessions.updateOne({ _id: session._id }, { $set: { status: 'completed', order_id: orderId, completed_at: now, updated_at: now } });
 
   // La orden ya existe: lo que sigue no debe tumbar la respuesta si algo falla, pero se registra.
+  // Fix 268: aviso por correo de la venta (una sola vez: solo quien inserto la orden llega aqui).
+  try {
+    const mail = await sendOrderNotification(order);
+    await db.collection('orders').updateOne({ _id: orderId }, { $set: { notify_email: { ...mail, at: new Date() } } });
+    if (!mail.sent && mail.reason !== 'not_configured') console.error('checkout.js - aviso de venta por correo fallo:', mail.reason, mail.detail || '', { order: String(orderId) });
+  } catch (e) {
+    console.error('checkout.js - aviso de venta por correo error:', e && e.message);
+  }
   try {
     // Fix 251: las compras de prueba no suman lealtad.
     if (order.payment_env !== 'test') await recordPurchaseForLoyalty(db, { customerId: session.customer_id, order, now });
